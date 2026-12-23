@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-23T11:47:30",
+  "synced_at": "2026-12-23T16:02:27",
   "total_lines": 8,
   "ai": {
     "id": "ai",
@@ -42,6 +42,34 @@
         "struggling_final_2": "human/99b6b74460b5/struggling_final_2.wav",
         "set_complete_1": "human/99b6b74460b5/set_complete_1.wav",
         "set_complete_2": "human/99b6b74460b5/set_complete_2.wav"
+      }
+    },
+    {
+      "id": "dc0ca029cffc",
+      "label": "Human voice 3",
+      "clips": {
+        "performing_well_1": "human/dc0ca029cffc/performing_well_1.wav",
+        "performing_well_2": "human/dc0ca029cffc/performing_well_2.wav",
+        "slowing_down_1": "human/dc0ca029cffc/slowing_down_1.wav",
+        "slowing_down_2": "human/dc0ca029cffc/slowing_down_2.wav",
+        "struggling_final_1": "human/dc0ca029cffc/struggling_final_1.wav",
+        "struggling_final_2": "human/dc0ca029cffc/struggling_final_2.wav",
+        "set_complete_1": "human/dc0ca029cffc/set_complete_1.wav",
+        "set_complete_2": "human/dc0ca029cffc/set_complete_2.wav"
+      }
+    },
+    {
+      "id": "7283c6e9f561",
+      "label": "Human voice 4",
+      "clips": {
+        "performing_well_1": "human/7283c6e9f561/performing_well_1.wav",
+        "performing_well_2": "human/7283c6e9f561/performing_well_2.wav",
+        "slowing_down_1": "human/7283c6e9f561/slowing_down_1.wav",
+        "slowing_down_2": "human/7283c6e9f561/slowing_down_2.wav",
+        "struggling_final_1": "human/7283c6e9f561/struggling_final_1.wav",
+        "struggling_final_2": "human/7283c6e9f561/struggling_final_2.wav",
+        "set_complete_1": "human/7283c6e9f561/set_complete_1.wav",
+        "set_complete_2": "human/7283c6e9f561/set_complete_2.wav"
       }
     }
   ]
