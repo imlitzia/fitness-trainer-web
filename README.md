@@ -61,6 +61,17 @@ Voices are recorded and generated in the local app, then copied here:
 2. In this folder, run the sync script with the local app's Python:
 
    ```powershell
+
+   cd C:\Reef\2026\fitness-trainer-web
+..\fitness-trainer-pose-estimation\venv\Scripts\python.exe tools\sync_from_local.py
+If it works, it should report 19 exercises and 8/8 clips for the AI voice and for both human voices. It writes the updated files into data/ and voices/.
+
+To put the changes on the website, commit and push them:
+
+
+git add -A
+git commit -m "Re-sync voices"
+git push
    ..\fitness-trainer-pose-estimation\venv\Scripts\python tools\sync_from_local.py
    ```
 
