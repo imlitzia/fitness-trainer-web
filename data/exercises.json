@@ -1,0 +1,2880 @@
+{
+  "bicep_curl": {
+    "config": {
+      "name": "bicep_curl",
+      "display_name": "Bicep Curl",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Biceps",
+        "Brachialis"
+      ],
+      "equipment": "Dumbbells",
+      "difficulty": "beginner",
+      "default_reps": 10,
+      "default_sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Builds bicep strength",
+        "Improves arm definition"
+      ],
+      "description": "Classic bicep curl with controlled tempo",
+      "sides": [
+        "left",
+        "right"
+      ],
+      "angles": {
+        "left": {
+          "points": [
+            "left_shoulder",
+            "left_elbow",
+            "left_wrist"
+          ],
+          "description": "Sol kol dirsek açısı"
+        },
+        "right": {
+          "points": [
+            "right_shoulder",
+            "right_elbow",
+            "right_wrist"
+          ],
+          "description": "Sağ kol dirsek açısı"
+        }
+      },
+      "state_order": [
+        "down",
+        "curl",
+        "flex"
+      ],
+      "states": {
+        "down": {
+          "condition": "angle > 150",
+          "description": "Kol düz - başlangıç pozisyonu"
+        },
+        "curl": {
+          "condition": "angle > 50 and angle <= 150",
+          "description": "Kaldırma aşaması"
+        },
+        "flex": {
+          "condition": "angle <= 50",
+          "description": "En üst nokta - sayaç artırılır"
+        }
+      },
+      "counter": {
+        "trigger_state": "flex",
+        "from_state": "curl"
+      },
+      "min_rep_duration": 0.8,
+      "feedback": {
+        "partial_rep": {
+          "condition": "angle > 60 or angle_min > 60",
+          "message": "Squeeze more at the top!",
+          "severity": "info"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 2
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "left_elbow",
+              "left_wrist"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Bicep Curl",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Biceps",
+        "Brachialis"
+      ],
+      "equipment": "Dumbbells",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Builds bicep strength",
+        "Improves arm definition"
+      ],
+      "difficulty": "beginner",
+      "description": "Classic bicep curl with controlled tempo"
+    }
+  },
+  "calf_raise": {
+    "config": {
+      "name": "calf_raise",
+      "display_name": "Calf Raise",
+      "type": "repetition",
+      "target_muscles": [
+        "Calves",
+        "Soleus"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 15,
+      "default_sets": 3,
+      "description": "Standing calf raises for lower leg strength",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_hip",
+            "left_knee",
+            "left_ankle"
+          ],
+          "description": "Bacak açısı"
+        }
+      },
+      "state_order": [
+        "up",
+        "raise",
+        "down"
+      ],
+      "states": {
+        "down": {
+          "condition": "angle > 165",
+          "description": "Topuklar yerde"
+        },
+        "raise": {
+          "condition": "angle > 155 and angle <= 165",
+          "description": "Kaldırma aşaması"
+        },
+        "up": {
+          "condition": "angle <= 155",
+          "description": "En üst nokta"
+        }
+      },
+      "counter": {
+        "trigger_state": "up",
+        "from_state": "raise"
+      },
+      "min_rep_duration": 0.5,
+      "feedback": {
+        "bent_knees": {
+          "condition": "angle < 150",
+          "message": "Keep legs straight",
+          "severity": "warning"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_knee",
+              "left_ankle"
+            ],
+            "color": [
+              0,
+              255,
+              255
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Calf Raise",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Calves",
+        "Soleus"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 15,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "beginner",
+      "description": "Standing calf raises for lower leg strength"
+    }
+  },
+  "deadlift": {
+    "config": {
+      "name": "deadlift",
+      "display_name": "Deadlift",
+      "type": "repetition",
+      "target_muscles": [
+        "Hamstrings",
+        "Glutes",
+        "Lower Back"
+      ],
+      "equipment": "Bodyweight or Barbell",
+      "difficulty": "intermediate",
+      "default_reps": 8,
+      "default_sets": 3,
+      "description": "Hip hinge movement for posterior chain",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "description": "Kalça menteşe açısı"
+        }
+      },
+      "state_order": [
+        "up",
+        "hinge",
+        "down"
+      ],
+      "states": {
+        "up": {
+          "condition": "angle > 165",
+          "description": "Dik duruş"
+        },
+        "hinge": {
+          "condition": "angle > 100 and angle <= 165",
+          "description": "Eğilme aşaması"
+        },
+        "down": {
+          "condition": "angle <= 100",
+          "description": "Alt pozisyon"
+        }
+      },
+      "counter": {
+        "trigger_state": "up",
+        "from_state": "down"
+      },
+      "min_rep_duration": 1.0,
+      "feedback": {
+        "rounded_back": {
+          "condition": "angle < 90",
+          "message": "Keep back flat - don't round",
+          "severity": "warning"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_hip"
+            ],
+            "color": [
+              139,
+              69,
+              19
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              139,
+              69,
+              19
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Deadlift",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Hamstrings",
+        "Glutes",
+        "Lower Back"
+      ],
+      "equipment": "Bodyweight or Barbell",
+      "reps": 8,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "intermediate",
+      "description": "Hip hinge movement for posterior chain"
+    }
+  },
+  "glute_bridge": {
+    "config": {
+      "name": "glute_bridge",
+      "display_name": "Glute Bridge",
+      "type": "repetition",
+      "target_muscles": [
+        "Glutes",
+        "Hamstrings",
+        "Core"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 12,
+      "default_sets": 3,
+      "description": "Hip bridge for glute activation",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "description": "Kalça açısı"
+        }
+      },
+      "state_order": [
+        "up",
+        "lift",
+        "down"
+      ],
+      "states": {
+        "down": {
+          "condition": "angle < 120",
+          "description": "Kalça yerde"
+        },
+        "lift": {
+          "condition": "angle >= 120 and angle < 165",
+          "description": "Kaldırma aşaması"
+        },
+        "up": {
+          "condition": "angle >= 165",
+          "description": "Tam uzanım"
+        }
+      },
+      "counter": {
+        "trigger_state": "up",
+        "from_state": "lift"
+      },
+      "min_rep_duration": 0.8,
+      "feedback": {
+        "incomplete": {
+          "condition": "angle < 160",
+          "message": "Squeeze glutes - extend fully",
+          "severity": "info"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_hip"
+            ],
+            "color": [
+              255,
+              105,
+              180
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              255,
+              105,
+              180
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Glute Bridge",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Glutes",
+        "Hamstrings",
+        "Core"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 12,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "beginner",
+      "description": "Hip bridge for glute activation"
+    }
+  },
+  "hammer_curl": {
+    "config": {
+      "name": "hammer_curl",
+      "display_name": "Hammer Curl",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Biceps",
+        "Brachialis",
+        "Forearms"
+      ],
+      "equipment": "Dumbbells",
+      "difficulty": "beginner",
+      "default_reps": 8,
+      "default_sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Improves bicep and forearm strength",
+        "Enhances grip strength",
+        "Targets brachialis for arm thickness"
+      ],
+      "description": "Dumbbell hammer curl for bicep development",
+      "sides": [
+        "left",
+        "right"
+      ],
+      "angles": {
+        "left": {
+          "points": [
+            "left_shoulder",
+            "left_elbow",
+            "left_wrist"
+          ],
+          "description": "Sol kol dirsek açısı"
+        },
+        "right": {
+          "points": [
+            "right_shoulder",
+            "right_elbow",
+            "right_wrist"
+          ],
+          "description": "Sağ kol dirsek açısı"
+        },
+        "left_alignment": {
+          "points": [
+            "left_elbow",
+            "left_shoulder",
+            "left_hip"
+          ],
+          "description": "Sol kol hizalama açısı"
+        },
+        "right_alignment": {
+          "points": [
+            "right_elbow",
+            "right_shoulder",
+            "right_hip"
+          ],
+          "description": "Sağ kol hizalama açısı"
+        }
+      },
+      "state_order": [
+        "down",
+        "up",
+        "flex"
+      ],
+      "states": {
+        "flex": {
+          "condition": "angle > 155",
+          "description": "Başlangıç pozisyonu - kol düz"
+        },
+        "up": {
+          "condition": "angle > 47 and angle <= 155",
+          "description": "Kaldırma aşaması"
+        },
+        "down": {
+          "condition": "angle <= 47",
+          "description": "En üst nokta - sayaç artırılır"
+        }
+      },
+      "counter": {
+        "trigger_state": "down",
+        "from_state": "up"
+      },
+      "min_rep_duration": 0.8,
+      "feedback": {
+        "too_fast": {
+          "condition": "angle_min < 40",
+          "message": "Good squeeze! Hold briefly at the top.",
+          "severity": "info"
+        },
+        "partial_rep": {
+          "condition": "angle > 160",
+          "message": "Extend fully between reps.",
+          "severity": "warning"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 3
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 3
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "left_elbow",
+              "left_wrist"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "right_shoulder",
+              "right_elbow"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "right_elbow",
+              "right_wrist"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          }
+        ],
+        "circles": [
+          {
+            "point": "left_shoulder",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_elbow",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_wrist",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_shoulder",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_elbow",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_wrist",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          }
+        ],
+        "angle_display": [
+          {
+            "angle": "left",
+            "position": "left_elbow",
+            "offset": [
+              10,
+              -10
+            ],
+            "label": "Left Angle"
+          },
+          {
+            "angle": "right",
+            "position": "right_elbow",
+            "offset": [
+              10,
+              -10
+            ],
+            "label": "Right Angle"
+          }
+        ],
+        "gauge_meters": [
+          {
+            "angle": "right",
+            "position": [
+              1200,
+              80
+            ],
+            "radius": 50,
+            "label": "Right Gauge"
+          },
+          {
+            "angle": "left",
+            "position": [
+              1200,
+              240
+            ],
+            "radius": 50,
+            "label": "Left Gauge"
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Hammer Curl",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Biceps",
+        "Brachialis",
+        "Forearms"
+      ],
+      "equipment": "Dumbbells",
+      "reps": 8,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Improves bicep and forearm strength",
+        "Enhances grip strength",
+        "Targets brachialis for arm thickness"
+      ],
+      "difficulty": "beginner",
+      "description": "Dumbbell hammer curl for bicep development"
+    }
+  },
+  "high_knees": {
+    "config": {
+      "name": "high_knees",
+      "display_name": "High Knees",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Hip Flexors",
+        "Quads",
+        "Core"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 20,
+      "default_sets": 3,
+      "description": "Running in place with high knee lifts",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "description": "Sol kalça açısı"
+        }
+      },
+      "state_order": [
+        "up",
+        "lift",
+        "down"
+      ],
+      "states": {
+        "down": {
+          "condition": "angle > 150",
+          "description": "Bacak düz"
+        },
+        "lift": {
+          "condition": "angle > 100 and angle <= 150",
+          "description": "Kaldırma"
+        },
+        "up": {
+          "condition": "angle <= 100",
+          "description": "Diz yukarıda"
+        }
+      },
+      "counter": {
+        "trigger_state": "up",
+        "from_state": "lift"
+      },
+      "min_rep_duration": 0.2,
+      "feedback": {
+        "knee_low": {
+          "condition": "angle > 110",
+          "message": "Drive knee higher!",
+          "severity": "info"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              255,
+              0,
+              0
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "High Knees",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Hip Flexors",
+        "Quads",
+        "Core"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 20,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "beginner",
+      "description": "Running in place with high knee lifts"
+    }
+  },
+  "jumping_jack": {
+    "config": {
+      "name": "jumping_jack",
+      "display_name": "Jumping Jack",
+      "type": "repetition",
+      "target_muscles": [
+        "Full Body",
+        "Shoulders",
+        "Legs"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 20,
+      "default_sets": 3,
+      "description": "Classic full body cardio movement",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_elbow",
+            "left_shoulder",
+            "left_hip"
+          ],
+          "description": "Kol açısı"
+        }
+      },
+      "state_order": [
+        "open",
+        "opening",
+        "closed"
+      ],
+      "states": {
+        "closed": {
+          "condition": "angle < 30",
+          "description": "Kollar yanda"
+        },
+        "opening": {
+          "condition": "angle >= 30 and angle < 150",
+          "description": "Açılma"
+        },
+        "open": {
+          "condition": "angle >= 150",
+          "description": "Kollar yukarıda"
+        }
+      },
+      "counter": {
+        "trigger_state": "open",
+        "from_state": "opening"
+      },
+      "min_rep_duration": 0.3,
+      "feedback": {
+        "arms_low": {
+          "condition": "angle < 140",
+          "message": "Reach arms fully overhead",
+          "severity": "info"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              255,
+              255,
+              0
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Jumping Jack",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Full Body",
+        "Shoulders",
+        "Legs"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 20,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "beginner",
+      "description": "Classic full body cardio movement"
+    }
+  },
+  "lateral_raise": {
+    "config": {
+      "name": "lateral_raise",
+      "display_name": "Lateral Raise",
+      "type": "repetition",
+      "target_muscles": [
+        "Shoulders (Lateral Deltoid)",
+        "Upper Trapezius"
+      ],
+      "equipment": "Dumbbells",
+      "difficulty": "beginner",
+      "default_reps": 12,
+      "default_sets": 3,
+      "rest_time": "45 seconds",
+      "benefits": [
+        "Builds shoulder width",
+        "Improves shoulder stability",
+        "Isolates lateral deltoid"
+      ],
+      "description": "Side raise for shoulder development",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_hip",
+            "left_shoulder",
+            "left_elbow"
+          ],
+          "description": "Sol kol-gövde açısı"
+        },
+        "right_arm": {
+          "points": [
+            "right_hip",
+            "right_shoulder",
+            "right_elbow"
+          ],
+          "description": "Sağ kol-gövde açısı"
+        }
+      },
+      "state_order": [
+        "top",
+        "raise",
+        "start"
+      ],
+      "states": {
+        "start": {
+          "condition": "angle < 30",
+          "description": "Başlangıç - kollar yanda"
+        },
+        "raise": {
+          "condition": "angle >= 30 and angle < 80",
+          "description": "Kaldırma aşaması"
+        },
+        "top": {
+          "condition": "angle >= 80",
+          "description": "Üst pozisyon - omuz hizası"
+        }
+      },
+      "counter": {
+        "trigger_state": "top",
+        "from_state": "raise"
+      },
+      "min_rep_duration": 0.6,
+      "feedback": {
+        "swinging": {
+          "condition": "abs(left_hip_y - right_hip_y) > 30",
+          "message": "Sallanmayın! Kontrollü hareket edin.",
+          "severity": "warning"
+        },
+        "too_high": {
+          "condition": "angle > 100",
+          "message": "Kolları omuz hizasından yukarı kaldırmayın!",
+          "severity": "warning"
+        },
+        "bent_elbows": {
+          "condition": "abs(left_shoulder_x - left_wrist_x) < 50",
+          "message": "Kollarınızı hafif bükük tutun ama daha fazla düzleştirin!",
+          "severity": "info"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 3
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 3
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              147,
+              112,
+              219
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "left_elbow",
+              "left_wrist"
+            ],
+            "color": [
+              147,
+              112,
+              219
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "right_shoulder",
+              "right_elbow"
+            ],
+            "color": [
+              147,
+              112,
+              219
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "right_elbow",
+              "right_wrist"
+            ],
+            "color": [
+              147,
+              112,
+              219
+            ],
+            "thickness": 3
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Lateral Raise",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Shoulders (Lateral Deltoid)",
+        "Upper Trapezius"
+      ],
+      "equipment": "Dumbbells",
+      "reps": 12,
+      "sets": 3,
+      "rest_time": "45 seconds",
+      "benefits": [
+        "Builds shoulder width",
+        "Improves shoulder stability",
+        "Isolates lateral deltoid"
+      ],
+      "difficulty": "beginner",
+      "description": "Side raise for shoulder development"
+    }
+  },
+  "leg_raise": {
+    "config": {
+      "name": "leg_raise",
+      "display_name": "Leg Raise",
+      "type": "repetition",
+      "target_muscles": [
+        "Lower Abs",
+        "Hip Flexors"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "intermediate",
+      "default_reps": 12,
+      "default_sets": 3,
+      "description": "Lying leg raises for lower abs",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "description": "Kalça açısı"
+        }
+      },
+      "state_order": [
+        "up",
+        "raise",
+        "down"
+      ],
+      "states": {
+        "down": {
+          "condition": "angle > 160",
+          "description": "Bacaklar yerde"
+        },
+        "raise": {
+          "condition": "angle > 100 and angle <= 160",
+          "description": "Kaldırma"
+        },
+        "up": {
+          "condition": "angle <= 100",
+          "description": "Bacaklar yukarıda"
+        }
+      },
+      "counter": {
+        "trigger_state": "up",
+        "from_state": "raise"
+      },
+      "min_rep_duration": 1.0,
+      "feedback": {
+        "momentum": {
+          "condition": "angle < 80",
+          "message": "Control the movement - don't swing",
+          "severity": "warning"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              128,
+              0,
+              128
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "left_knee",
+              "left_ankle"
+            ],
+            "color": [
+              128,
+              0,
+              128
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Leg Raise",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Lower Abs",
+        "Hip Flexors"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 12,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "intermediate",
+      "description": "Lying leg raises for lower abs"
+    }
+  },
+  "lunge": {
+    "config": {
+      "name": "lunge",
+      "display_name": "Lunge",
+      "type": "repetition",
+      "target_muscles": [
+        "Quadriceps",
+        "Gluteus",
+        "Hamstrings",
+        "Calves"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 10,
+      "default_sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Improves balance and coordination",
+        "Strengthens legs unilaterally",
+        "Enhances hip flexibility"
+      ],
+      "description": "Forward lunge for leg strength and balance",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_hip",
+            "left_knee",
+            "left_ankle"
+          ],
+          "description": "Ön bacak diz açısı"
+        },
+        "back_leg": {
+          "points": [
+            "right_hip",
+            "right_knee",
+            "right_ankle"
+          ],
+          "description": "Arka bacak diz açısı"
+        },
+        "torso": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "description": "Gövde açısı"
+        }
+      },
+      "state_order": [
+        "bottom",
+        "descent",
+        "start"
+      ],
+      "states": {
+        "start": {
+          "condition": "angle > 160",
+          "description": "Başlangıç - dik duruş"
+        },
+        "descent": {
+          "condition": "angle > 100 and angle <= 160",
+          "description": "İniş aşaması"
+        },
+        "bottom": {
+          "condition": "angle <= 100",
+          "description": "Alt pozisyon - 90 derece"
+        }
+      },
+      "counter": {
+        "trigger_state": "bottom",
+        "from_state": "descent"
+      },
+      "min_rep_duration": 1.0,
+      "feedback": {
+        "knee_over_toe": {
+          "condition": "left_knee_x > left_ankle_x + 50",
+          "message": "Diziniz ayak parmağınızı geçiyor!",
+          "severity": "warning"
+        },
+        "torso_leaning": {
+          "condition": "torso_angle < 70",
+          "message": "Gövdenizi dik tutun!",
+          "severity": "warning"
+        },
+        "back_knee_touch": {
+          "condition": "right_knee_y > right_ankle_y - 20",
+          "message": "Arka diz yere değmemeli!",
+          "severity": "info"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 3
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 3
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "left_knee",
+              "left_ankle"
+            ],
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_hip",
+              "right_knee"
+            ],
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_knee",
+              "right_ankle"
+            ],
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "thickness": 2
+          }
+        ],
+        "circles": [
+          {
+            "point": "left_hip",
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_knee",
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_ankle",
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_hip",
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_knee",
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_ankle",
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "radius": 8
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Lunge",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Quadriceps",
+        "Gluteus",
+        "Hamstrings",
+        "Calves"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Improves balance and coordination",
+        "Strengthens legs unilaterally",
+        "Enhances hip flexibility"
+      ],
+      "difficulty": "beginner",
+      "description": "Forward lunge for leg strength and balance"
+    }
+  },
+  "mountain_climber": {
+    "config": {
+      "name": "mountain_climber",
+      "display_name": "Mountain Climber",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Core",
+        "Hip Flexors",
+        "Shoulders"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "intermediate",
+      "default_reps": 20,
+      "default_sets": 3,
+      "description": "Dynamic cardio with alternating knee drives",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "description": "Kalça açısı"
+        }
+      },
+      "state_order": [
+        "tucked",
+        "driving",
+        "extended"
+      ],
+      "states": {
+        "extended": {
+          "condition": "angle > 160",
+          "description": "Bacak düz"
+        },
+        "driving": {
+          "condition": "angle > 90 and angle <= 160",
+          "description": "Diz ileri"
+        },
+        "tucked": {
+          "condition": "angle <= 90",
+          "description": "Diz göğüse"
+        }
+      },
+      "counter": {
+        "trigger_state": "tucked",
+        "from_state": "driving"
+      },
+      "min_rep_duration": 0.2,
+      "feedback": {
+        "hips_high": {
+          "condition": "angle < 70",
+          "message": "Keep hips level",
+          "severity": "info"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              255,
+              0,
+              0
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Mountain Climber",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Core",
+        "Hip Flexors",
+        "Shoulders"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 20,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "intermediate",
+      "description": "Dynamic cardio with alternating knee drives"
+    }
+  },
+  "plank": {
+    "config": {
+      "name": "plank",
+      "display_name": "Plank",
+      "type": "duration",
+      "target_muscles": [
+        "Core",
+        "Shoulders",
+        "Back"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 3,
+      "default_sets": 1,
+      "target_duration": 30,
+      "rest_time": "30 seconds",
+      "benefits": [
+        "Strengthens core muscles",
+        "Improves posture",
+        "Builds shoulder stability"
+      ],
+      "description": "Isometric plank hold for core strength",
+      "hold_state": "hold",
+      "angles": {
+        "body_line": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_ankle"
+          ],
+          "description": "Vücut hattı açısı"
+        },
+        "arm_angle": {
+          "points": [
+            "left_shoulder",
+            "left_elbow",
+            "left_wrist"
+          ],
+          "description": "Kol açısı"
+        }
+      },
+      "state_order": [
+        "hold",
+        "setup",
+        "rest"
+      ],
+      "states": {
+        "rest": {
+          "condition": "body_line_angle < 140",
+          "description": "Dinlenme pozisyonu"
+        },
+        "setup": {
+          "condition": "body_line_angle >= 140 and body_line_angle < 165",
+          "description": "Hazırlık pozisyonu"
+        },
+        "hold": {
+          "condition": "body_line_angle >= 165",
+          "description": "Plank pozisyonu - süre sayılır"
+        }
+      },
+      "feedback": {
+        "hips_too_high": {
+          "condition": "body_line_angle > 185",
+          "message": "Kalçanız çok yukarıda! Vücudunuzu düz hale getirin.",
+          "severity": "warning"
+        },
+        "hips_sagging": {
+          "condition": "body_line_angle < 165 and body_line_angle > 140",
+          "message": "Kalçanız düşüyor! Core kaslarınızı sıkın.",
+          "severity": "warning"
+        },
+        "good_form": {
+          "condition": "body_line_angle >= 170 and body_line_angle <= 180",
+          "message": "Mükemmel form! Devam edin.",
+          "severity": "info"
+        }
+      },
+      "calibration": {
+        "enabled": false
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 5
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_hip"
+            ],
+            "color": [
+              0,
+              255,
+              0
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "left_hip",
+              "left_ankle"
+            ],
+            "color": [
+              0,
+              255,
+              0
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              0,
+              200,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "left_elbow",
+              "left_wrist"
+            ],
+            "color": [
+              0,
+              200,
+              255
+            ],
+            "thickness": 2
+          }
+        ],
+        "circles": [
+          {
+            "point": "left_shoulder",
+            "color": [
+              0,
+              255,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_hip",
+            "color": [
+              0,
+              255,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_ankle",
+            "color": [
+              0,
+              255,
+              0
+            ],
+            "radius": 8
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Plank",
+      "type": "duration",
+      "bilateral": false,
+      "target_muscles": [
+        "Core",
+        "Shoulders",
+        "Back"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 3,
+      "sets": 1,
+      "rest_time": "30 seconds",
+      "benefits": [
+        "Strengthens core muscles",
+        "Improves posture",
+        "Builds shoulder stability"
+      ],
+      "difficulty": "beginner",
+      "description": "Isometric plank hold for core strength"
+    }
+  },
+  "preacher_curl": {
+    "config": {
+      "name": "preacher_curl",
+      "display_name": "Preacher Curl",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Biceps",
+        "Brachialis"
+      ],
+      "equipment": "Dumbbells on Preacher Bench",
+      "difficulty": "intermediate",
+      "default_reps": 10,
+      "default_sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Isolates biceps for maximum contraction",
+        "Eliminates momentum and cheating",
+        "Builds peak bicep development"
+      ],
+      "description": "Preacher curl performed on a slanted bench with dumbbells for strict bicep isolation",
+      "sides": [
+        "left",
+        "right"
+      ],
+      "angles": {
+        "left": {
+          "points": [
+            "left_shoulder",
+            "left_elbow",
+            "left_wrist"
+          ],
+          "description": "Sol kol dirsek açısı"
+        },
+        "right": {
+          "points": [
+            "right_shoulder",
+            "right_elbow",
+            "right_wrist"
+          ],
+          "description": "Sağ kol dirsek açısı"
+        }
+      },
+      "state_order": [
+        "down",
+        "curl",
+        "flex"
+      ],
+      "states": {
+        "down": {
+          "condition": "angle > 150",
+          "description": "Kol düz - başlangıç pozisyonu"
+        },
+        "curl": {
+          "condition": "angle > 75 and angle <= 150",
+          "description": "Kaldırma aşaması"
+        },
+        "flex": {
+          "condition": "angle <= 75",
+          "description": "En üst nokta - sayaç artırılır"
+        }
+      },
+      "counter": {
+        "trigger_state": "flex",
+        "from_state": "curl"
+      },
+      "min_rep_duration": 1.0,
+      "feedback": {
+        "partial_rep": {
+          "condition": "angle > 90 or angle_min > 90",
+          "message": "Squeeze more at the top for full contraction!",
+          "severity": "info"
+        },
+        "elbow_movement": {
+          "condition": "elbow_position_variance > 15",
+          "message": "Keep your elbows pinned to the pad!",
+          "severity": "warning"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 2
+      },
+      "visualization": {
+        "rest_state": "down",
+        "bilateral_lines": [
+          {
+            "points": [
+              "shoulder",
+              "elbow"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "elbow",
+              "wrist"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 4
+          }
+        ],
+        "bilateral_circles": [
+          {
+            "point": "shoulder",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 6
+          },
+          {
+            "point": "elbow",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "wrist",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 6
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Preacher Curl",
+      "type": "repetition",
+      "bilateral": true,
+      "target_muscles": [
+        "Biceps",
+        "Brachialis"
+      ],
+      "equipment": "Dumbbells on Preacher Bench",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Isolates biceps for maximum contraction",
+        "Eliminates momentum and cheating",
+        "Builds peak bicep development"
+      ],
+      "difficulty": "intermediate",
+      "description": "Preacher curl performed on a slanted bench with dumbbells for strict bicep isolation"
+    }
+  },
+  "push_up": {
+    "config": {
+      "name": "push_up",
+      "display_name": "Push Up",
+      "type": "repetition",
+      "target_muscles": [
+        "Chest",
+        "Triceps",
+        "Shoulders",
+        "Core"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 10,
+      "default_sets": 3,
+      "rest_time": "45 seconds",
+      "benefits": [
+        "Builds upper body strength",
+        "Improves core stability",
+        "No equipment needed"
+      ],
+      "description": "Classic push-up exercise for upper body strength",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_elbow",
+            "left_wrist"
+          ],
+          "description": "Sol kol dirsek açısı"
+        },
+        "right_arm": {
+          "points": [
+            "right_shoulder",
+            "right_elbow",
+            "right_wrist"
+          ],
+          "description": "Sağ kol dirsek açısı"
+        }
+      },
+      "state_order": [
+        "ascent",
+        "descent",
+        "start"
+      ],
+      "states": {
+        "start": {
+          "condition": "angle > 150",
+          "description": "Başlangıç pozisyonu - kollar düz"
+        },
+        "descent": {
+          "condition": "angle > 70 and angle <= 150",
+          "description": "İniş aşaması"
+        },
+        "ascent": {
+          "condition": "angle <= 70",
+          "description": "En alt nokta - sayaç artırılır"
+        }
+      },
+      "counter": {
+        "trigger_state": "ascent",
+        "from_state": "descent"
+      },
+      "min_rep_duration": 1.0,
+      "feedback": {
+        "hips_too_high": {
+          "condition": "left_hip_y < left_shoulder_y - 30",
+          "message": "Kalçanız çok yukarıda! Vücudunuzu düz tutun.",
+          "severity": "warning"
+        },
+        "hips_sagging": {
+          "condition": "left_hip_y > left_shoulder_y + 50",
+          "message": "Kalçanız düşüyor! Core kaslarınızı sıkın.",
+          "severity": "warning"
+        },
+        "arms_too_wide": {
+          "condition": "abs(left_elbow_x - left_shoulder_x) > 100",
+          "message": "Kollarınız çok açık!",
+          "severity": "info"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 3
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 3
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "left_elbow",
+              "left_wrist"
+            ],
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_shoulder",
+              "right_elbow"
+            ],
+            "color": [
+              102,
+              0,
+              0
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_elbow",
+              "right_wrist"
+            ],
+            "color": [
+              102,
+              0,
+              0
+            ],
+            "thickness": 2
+          }
+        ],
+        "circles": [
+          {
+            "point": "left_shoulder",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_elbow",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_wrist",
+            "color": [
+              0,
+              0,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_shoulder",
+            "color": [
+              102,
+              0,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_elbow",
+            "color": [
+              102,
+              0,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_wrist",
+            "color": [
+              102,
+              0,
+              0
+            ],
+            "radius": 8
+          }
+        ],
+        "angle_display": [
+          {
+            "angle": "primary",
+            "position": "left_elbow",
+            "offset": [
+              10,
+              -10
+            ],
+            "label": "Angle"
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Push Up",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Chest",
+        "Triceps",
+        "Shoulders",
+        "Core"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "45 seconds",
+      "benefits": [
+        "Builds upper body strength",
+        "Improves core stability",
+        "No equipment needed"
+      ],
+      "difficulty": "beginner",
+      "description": "Classic push-up exercise for upper body strength"
+    }
+  },
+  "shoulder_press": {
+    "config": {
+      "name": "shoulder_press",
+      "display_name": "Shoulder Press",
+      "type": "repetition",
+      "target_muscles": [
+        "Shoulders",
+        "Triceps",
+        "Upper Back"
+      ],
+      "equipment": "Dumbbells or Barbell",
+      "difficulty": "beginner",
+      "default_reps": 10,
+      "default_sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Builds shoulder strength",
+        "Improves overhead mobility",
+        "Strengthens triceps"
+      ],
+      "description": "Overhead press for shoulder development",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_hip",
+            "left_shoulder",
+            "left_elbow"
+          ],
+          "description": "Sol omuz açısı"
+        },
+        "right_shoulder": {
+          "points": [
+            "right_hip",
+            "right_shoulder",
+            "right_elbow"
+          ],
+          "description": "Sağ omuz açısı"
+        },
+        "left_elbow": {
+          "points": [
+            "left_shoulder",
+            "left_elbow",
+            "left_wrist"
+          ],
+          "description": "Sol dirsek açısı"
+        },
+        "right_elbow": {
+          "points": [
+            "right_shoulder",
+            "right_elbow",
+            "right_wrist"
+          ],
+          "description": "Sağ dirsek açısı"
+        }
+      },
+      "state_order": [
+        "top",
+        "press",
+        "start"
+      ],
+      "states": {
+        "start": {
+          "condition": "angle < 90",
+          "description": "Başlangıç - omuz hizası"
+        },
+        "press": {
+          "condition": "angle >= 90 and angle < 160",
+          "description": "Kaldırma aşaması"
+        },
+        "top": {
+          "condition": "angle >= 160",
+          "description": "Üst pozisyon - kollar yukarıda"
+        }
+      },
+      "counter": {
+        "trigger_state": "top",
+        "from_state": "press"
+      },
+      "min_rep_duration": 0.8,
+      "feedback": {
+        "arching_back": {
+          "condition": "left_shoulder_y < left_hip_y - 100",
+          "message": "Sırtınızı kavisletmeyin! Core'u sıkın.",
+          "severity": "warning"
+        },
+        "uneven_arms": {
+          "condition": "abs(left_wrist_y - right_wrist_y) > 50",
+          "message": "Kollarınızı eşit kaldırın!",
+          "severity": "warning"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 3
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 3
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "left_elbow",
+              "left_wrist"
+            ],
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "right_shoulder",
+              "right_elbow"
+            ],
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "thickness": 3
+          },
+          {
+            "points": [
+              "right_elbow",
+              "right_wrist"
+            ],
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "thickness": 3
+          }
+        ],
+        "circles": [
+          {
+            "point": "left_shoulder",
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_elbow",
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_wrist",
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_shoulder",
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_elbow",
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_wrist",
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "radius": 8
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Shoulder Press",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Shoulders",
+        "Triceps",
+        "Upper Back"
+      ],
+      "equipment": "Dumbbells or Barbell",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Builds shoulder strength",
+        "Improves overhead mobility",
+        "Strengthens triceps"
+      ],
+      "difficulty": "beginner",
+      "description": "Overhead press for shoulder development"
+    }
+  },
+  "side_lunge": {
+    "config": {
+      "name": "side_lunge",
+      "display_name": "Side Lunge",
+      "type": "repetition",
+      "target_muscles": [
+        "Quadriceps",
+        "Gluteus",
+        "Adductors",
+        "Hip Flexors"
+      ],
+      "equipment": "Bodyweight",
+      "difficulty": "beginner",
+      "default_reps": 10,
+      "default_sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Improves lateral movement",
+        "Strengthens inner thigh",
+        "Enhances hip mobility"
+      ],
+      "description": "Lateral lunge for inner thigh and hip mobility",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_hip",
+            "left_knee",
+            "left_ankle"
+          ],
+          "description": "Bükülen bacak diz açısı"
+        },
+        "standing_leg": {
+          "points": [
+            "right_hip",
+            "right_knee",
+            "right_ankle"
+          ],
+          "description": "Sabit bacak açısı"
+        }
+      },
+      "state_order": [
+        "bottom",
+        "descent",
+        "start"
+      ],
+      "states": {
+        "start": {
+          "condition": "angle > 160",
+          "description": "Başlangıç - ayaklar geniş"
+        },
+        "descent": {
+          "condition": "angle > 100 and angle <= 160",
+          "description": "Yana iniş"
+        },
+        "bottom": {
+          "condition": "angle <= 100",
+          "description": "Alt pozisyon"
+        }
+      },
+      "counter": {
+        "trigger_state": "bottom",
+        "from_state": "descent"
+      },
+      "min_rep_duration": 1.0,
+      "feedback": {
+        "knee_caving": {
+          "condition": "left_knee_x < left_ankle_x",
+          "message": "Diziniz içe kaçıyor!",
+          "severity": "warning"
+        },
+        "standing_leg_bent": {
+          "condition": "standing_leg_angle < 160",
+          "message": "Sabit bacağınızı düz tutun!",
+          "severity": "warning"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 3
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 3
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              255,
+              100,
+              100
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "left_knee",
+              "left_ankle"
+            ],
+            "color": [
+              255,
+              100,
+              100
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_hip",
+              "right_knee"
+            ],
+            "color": [
+              100,
+              100,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_knee",
+              "right_ankle"
+            ],
+            "color": [
+              100,
+              100,
+              255
+            ],
+            "thickness": 2
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Side Lunge",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Quadriceps",
+        "Gluteus",
+        "Adductors",
+        "Hip Flexors"
+      ],
+      "equipment": "Bodyweight",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Improves lateral movement",
+        "Strengthens inner thigh",
+        "Enhances hip mobility"
+      ],
+      "difficulty": "beginner",
+      "description": "Lateral lunge for inner thigh and hip mobility"
+    }
+  },
+  "squat": {
+    "config": {
+      "name": "squat",
+      "display_name": "Squat",
+      "type": "repetition",
+      "target_muscles": [
+        "Quadriceps",
+        "Gluteus",
+        "Hamstrings"
+      ],
+      "equipment": "Bodyweight or Barbell",
+      "difficulty": "beginner",
+      "default_reps": 10,
+      "default_sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Builds lower body strength",
+        "Improves mobility and balance",
+        "Strengthens core muscles"
+      ],
+      "description": "Basic squat exercise targeting lower body muscles",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_hip",
+            "left_knee"
+          ],
+          "description": "Sol taraf gövde-bacak açısı"
+        },
+        "right_side": {
+          "points": [
+            "right_shoulder",
+            "right_hip",
+            "right_knee"
+          ],
+          "description": "Sağ taraf gövde-bacak açısı"
+        }
+      },
+      "state_order": [
+        "ascent",
+        "descent",
+        "start"
+      ],
+      "states": {
+        "start": {
+          "condition": "angle > 165",
+          "description": "Başlangıç pozisyonu - dik duruş"
+        },
+        "descent": {
+          "condition": "angle > 90 and angle <= 165",
+          "description": "İniş aşaması"
+        },
+        "ascent": {
+          "condition": "angle <= 90",
+          "description": "En alt nokta - sayaç artırılır"
+        }
+      },
+      "counter": {
+        "trigger_state": "ascent",
+        "from_state": "descent"
+      },
+      "min_rep_duration": 0.8,
+      "feedback": {
+        "knees_caving": {
+          "condition": "left_knee_x < left_ankle_x - 20",
+          "message": "Dizler içe kaçıyor! Dizleri ayak hizasında tutun.",
+          "severity": "warning"
+        },
+        "leaning_forward": {
+          "condition": "left_shoulder_x > left_hip_x + 50",
+          "message": "Çok öne eğiliyorsunuz! Göğsünüzü dik tutun.",
+          "severity": "warning"
+        },
+        "not_deep_enough": {
+          "condition": "angle > 100 and angle < 130",
+          "message": "Daha derine inin!",
+          "severity": "info"
+        }
+      },
+      "calibration": {
+        "enabled": true,
+        "reps": 3
+      },
+      "smoothing": {
+        "enabled": true,
+        "window": 3
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_hip"
+            ],
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_shoulder",
+              "right_hip"
+            ],
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "thickness": 2
+          },
+          {
+            "points": [
+              "right_hip",
+              "right_knee"
+            ],
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "thickness": 2
+          }
+        ],
+        "circles": [
+          {
+            "point": "left_shoulder",
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_hip",
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "left_knee",
+            "color": [
+              178,
+              102,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_shoulder",
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_hip",
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "radius": 8
+          },
+          {
+            "point": "right_knee",
+            "color": [
+              51,
+              153,
+              255
+            ],
+            "radius": 8
+          }
+        ],
+        "angle_display": [
+          {
+            "angle": "primary",
+            "position": "left_knee",
+            "offset": [
+              10,
+              -10
+            ],
+            "label": "Angle Left"
+          },
+          {
+            "angle": "right_side",
+            "position": "right_knee",
+            "offset": [
+              10,
+              -10
+            ],
+            "label": "Angle Right"
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Squat",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Quadriceps",
+        "Gluteus",
+        "Hamstrings"
+      ],
+      "equipment": "Bodyweight or Barbell",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [
+        "Builds lower body strength",
+        "Improves mobility and balance",
+        "Strengthens core muscles"
+      ],
+      "difficulty": "beginner",
+      "description": "Basic squat exercise targeting lower body muscles"
+    }
+  },
+  "tricep_dip": {
+    "config": {
+      "name": "tricep_dip",
+      "display_name": "Tricep Dip",
+      "type": "repetition",
+      "target_muscles": [
+        "Triceps",
+        "Shoulders",
+        "Chest"
+      ],
+      "equipment": "Chair or Bench",
+      "difficulty": "intermediate",
+      "default_reps": 10,
+      "default_sets": 3,
+      "description": "Chair or bench dips for tricep strength",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_shoulder",
+            "left_elbow",
+            "left_wrist"
+          ],
+          "description": "Dirsek açısı"
+        }
+      },
+      "state_order": [
+        "up",
+        "lower",
+        "down"
+      ],
+      "states": {
+        "up": {
+          "condition": "angle > 160",
+          "description": "Kollar düz"
+        },
+        "lower": {
+          "condition": "angle > 90 and angle <= 160",
+          "description": "İniş"
+        },
+        "down": {
+          "condition": "angle <= 90",
+          "description": "Alt pozisyon"
+        }
+      },
+      "counter": {
+        "trigger_state": "up",
+        "from_state": "down"
+      },
+      "min_rep_duration": 0.8,
+      "feedback": {
+        "shallow": {
+          "condition": "angle > 100",
+          "message": "Go deeper - 90 degree bend",
+          "severity": "info"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_shoulder",
+              "left_elbow"
+            ],
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "left_elbow",
+              "left_wrist"
+            ],
+            "color": [
+              255,
+              165,
+              0
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Tricep Dip",
+      "type": "repetition",
+      "bilateral": false,
+      "target_muscles": [
+        "Triceps",
+        "Shoulders",
+        "Chest"
+      ],
+      "equipment": "Chair or Bench",
+      "reps": 10,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "intermediate",
+      "description": "Chair or bench dips for tricep strength"
+    }
+  },
+  "wall_sit": {
+    "config": {
+      "name": "wall_sit",
+      "display_name": "Wall Sit",
+      "type": "duration",
+      "target_muscles": [
+        "Quadriceps",
+        "Glutes"
+      ],
+      "equipment": "Wall",
+      "difficulty": "beginner",
+      "default_reps": 30,
+      "default_sets": 3,
+      "description": "Isometric hold against wall for quad endurance",
+      "angles": {
+        "primary": {
+          "points": [
+            "left_hip",
+            "left_knee",
+            "left_ankle"
+          ],
+          "description": "Diz açısı"
+        }
+      },
+      "state_order": [
+        "holding",
+        "lowering",
+        "standing"
+      ],
+      "states": {
+        "standing": {
+          "condition": "angle > 150",
+          "description": "Ayakta"
+        },
+        "lowering": {
+          "condition": "angle > 100 and angle <= 150",
+          "description": "İniş"
+        },
+        "holding": {
+          "condition": "angle <= 100",
+          "description": "Tutma pozisyonu"
+        }
+      },
+      "counter": {
+        "trigger_state": "holding",
+        "from_state": "lowering"
+      },
+      "min_rep_duration": 1.0,
+      "feedback": {
+        "too_high": {
+          "condition": "angle > 100",
+          "message": "Lower down - aim for 90 degrees",
+          "severity": "warning"
+        }
+      },
+      "visualization": {
+        "lines": [
+          {
+            "points": [
+              "left_hip",
+              "left_knee"
+            ],
+            "color": [
+              0,
+              128,
+              0
+            ],
+            "thickness": 4
+          },
+          {
+            "points": [
+              "left_knee",
+              "left_ankle"
+            ],
+            "color": [
+              0,
+              128,
+              0
+            ],
+            "thickness": 4
+          }
+        ]
+      }
+    },
+    "info": {
+      "name": "Wall Sit",
+      "type": "duration",
+      "bilateral": false,
+      "target_muscles": [
+        "Quadriceps",
+        "Glutes"
+      ],
+      "equipment": "Wall",
+      "reps": 30,
+      "sets": 3,
+      "rest_time": "60 seconds",
+      "benefits": [],
+      "difficulty": "beginner",
+      "description": "Isometric hold against wall for quad endurance"
+    }
+  }
+}

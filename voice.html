@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voices - Fitness Trainer</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/voice.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container voice-page">
+        <header>
+            <h1>🎙️ Voices</h1>
+            <p>The two voice conditions for fatigue-aware encouragement</p>
+            <nav class="nav-links">
+                <a href="./" class="nav-link">🏋️ Workout</a>
+            </nav>
+        </header>
+
+        <div id="load-error" class="voice-alert" hidden></div>
+
+        <!-- 1. Condition -->
+        <section class="voice-card">
+            <h2>1. Voice condition</h2>
+            <p class="voice-help">Both conditions say the same scripted lines at the same moments. Only the voice differs.
+                The choice is remembered in this browser, and can also be changed on the workout page.</p>
+            <div class="condition-cards" role="radiogroup" aria-label="Voice condition">
+                <label class="condition-card">
+                    <input type="radio" name="condition" value="human">
+                    <span class="condition-title">🧑 Human voice</span>
+                    <span class="condition-desc">Cloned from a recording of someone the participant knows</span>
+                    <span class="condition-state" data-for="human"></span>
+                </label>
+                <label class="condition-card">
+                    <input type="radio" name="condition" value="ai">
+                    <span class="condition-title">🤖 AI voice</span>
+                    <span class="condition-desc">A synthetic speaker from the same voice engine</span>
+                    <span class="condition-state" data-for="ai"></span>
+                </label>
+            </div>
+            <div class="ai-row human-pick">
+                <div class="input-group">
+                    <label for="human-select">Recorded voice for the human condition</label>
+                    <select id="human-select"></select>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Listen -->
+        <section class="voice-card">
+            <h2>2. Listen to the script</h2>
+            <p class="voice-help">Check every line before a session: the words must be right and the cloned voice should
+                sound like the person.</p>
+            <table class="script-table">
+                <thead><tr><th>Situation</th><th>Line</th><th id="human-col">Human</th><th id="ai-col">AI</th></tr></thead>
+                <tbody id="script-body"></tbody>
+            </table>
+            <p id="synced-at" class="empty-note"></p>
+        </section>
+
+        <!-- 3. Adding voices -->
+        <section class="voice-card">
+            <h2>3. Adding or changing a voice</h2>
+            <p class="voice-help">Voice cloning (Coqui XTTS-v2) needs a few GB of model and runs on your computer, so it
+                can't run on this website. Voices are made in the local app and then published here:</p>
+            <ol class="voice-help steps">
+                <li>On your computer, run the local app (<code>python app.py</code> in <code>fitness-trainer-pose-estimation</code>)
+                    and open its Voice Setup page.</li>
+                <li>Record the person's voice (with their consent), then generate its clips. To change the AI voice, pick
+                    it there and generate its clips.</li>
+                <li>In the <code>fitness-trainer-web</code> folder, run<br>
+                    <code>..\fitness-trainer-pose-estimation\venv\Scripts\python tools\sync_from_local.py</code></li>
+                <li>Commit and push. GitHub Pages updates the site in a minute or two.</li>
+            </ol>
+            <p class="voice-help"><strong>This site is public.</strong> Anyone with its link can play these clips. Only
+                publish a cloned voice if the person agreed to that.</p>
+        </section>
+    </div>
+
+    <script type="module" src="js/voice_page.js"></script>
+</body>
+</html>

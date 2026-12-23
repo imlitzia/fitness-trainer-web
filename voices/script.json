@@ -1,0 +1,61 @@
+{
+  "language": "en",
+  "states": {
+    "performing_well": {
+      "description": "Good, steady pace with no fatigue signs (once per set, after the baseline reps)"
+    },
+    "slowing_down": {
+      "description": "Reps slowing, or fatigue building (velocity, range of motion, shakiness, pauses)"
+    },
+    "struggling_final": {
+      "description": "In the last reps of the set and visibly struggling (high fatigue, or a stalling or slow rep)"
+    },
+    "set_complete": {
+      "description": "The set's rep goal was reached"
+    }
+  },
+  "lines": [
+    {
+      "id": "performing_well_1",
+      "text": "Great pace! Keep pushing!",
+      "state": "performing_well"
+    },
+    {
+      "id": "performing_well_2",
+      "text": "Looking strong! Keep that rhythm!",
+      "state": "performing_well"
+    },
+    {
+      "id": "slowing_down_1",
+      "text": "Take your time. Control the movement.",
+      "state": "slowing_down"
+    },
+    {
+      "id": "slowing_down_2",
+      "text": "Slow and steady. Stay in control.",
+      "state": "slowing_down"
+    },
+    {
+      "id": "struggling_final_1",
+      "remaining": 1,
+      "text": "You're almost there. One more!",
+      "state": "struggling_final"
+    },
+    {
+      "id": "struggling_final_2",
+      "remaining": 2,
+      "text": "You're almost there. Two more!",
+      "state": "struggling_final"
+    },
+    {
+      "id": "set_complete_1",
+      "text": "Excellent work. You finished strong!",
+      "state": "set_complete"
+    },
+    {
+      "id": "set_complete_2",
+      "text": "Excellent work. That set is done!",
+      "state": "set_complete"
+    }
+  ]
+}

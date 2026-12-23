@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tests</title>
+    <style>
+        body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; }
+        .pass { color: #1e8449; } .fail { color: #c0392b; font-weight: 600; }
+        pre { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>Fitness Trainer web: tests</h1>
+    <p>Unit tests, and parity with the local Python app (fixtures from <code>tests/parity.py</code>).
+       Serve the repo folder over http (e.g. <code>python -m http.server</code>) and open <code>/tests/test.html</code>.</p>
+    <pre id="results">Running…</pre>
+    <script type="module">
+        import { evaluate } from '../js/expr.js';
+        import { Workout } from '../js/workout.js';
+        import { toCsv } from '../js/csv.js';
+
+        const out = [];
+        let failures = 0;
+        const check = (ok, name, detail = '') => {
+            if (!ok) failures += 1;
+            out.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`);
+        };
+        const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
+
+        // ---------- condition evaluator ----------
+        const ctx = { angle: 120, angle_min: 70, left_hip_y: 400, right_hip_y: 445, body_line_angle: 172 };
+        const cases = [
+            ['angle > 100 and angle <= 150', true], ['angle > 60 or angle_min > 60', true],
+            ['angle <= 50', false], ['abs(left_hip_y - right_hip_y) > 30', true],
+            ['body_line_angle >= 170 and body_line_angle <= 180', true], ['100 < angle <= 120', true],
+            ['100 < angle < 120', false], ['not angle > 150', true], ['max(angle, angle_min) == 120', true],
+            ['angle - 2 * 10 == 100', true], ['(angle + 30) / 2 == 75', true], ['True', true], ['False', false],
+        ];
+        for (const [c, want] of cases) check(evaluate(c, ctx) === want, `expr: ${c}`);
+        let threw = false;
+        try { evaluate('elbow_position_variance > 15', ctx); } catch (e) { threw = e instanceof ReferenceError; }
+        check(threw, 'expr: unknown name throws ReferenceError (condition treated as false)');
+        threw = false;
+        try { evaluate('__import__("os")', ctx); } catch (e) { threw = true; }
+        check(threw, 'expr: rejects anything that is not a plain expression');
+
+        // ---------- CSV ----------
+        check(toCsv(['a', 'b'], [{ a: 'x,y', b: 'say "hi"' }, { a: 1 }]) === 'a,b\r\n"x,y","say ""hi"""\r\n1,\r\n', 'csv: quoting like Python csv');
+
+        // ---------- parity with the Python app ----------
+        const [defs, script] = await Promise.all([
+            fetch('../data/exercises.json').then((r) => r.json()),
+            fetch('../voices/script.json').then((r) => r.json()),
+        ]);
+
+        for (const name of ['bicep_curl', 'squat', 'hammer_curl']) {
+            const fx = await fetch(`fixtures/parity_${name}.json`).then((r) => r.json());
+            let now = fx.start;
+            const clock = () => now;
+            const workout = new Workout({ definitions: defs, scriptLines: script.lines, clock });
+            const fired = [];
+            const voice = { condition: 'ai', label: 'test', clips: {} };
+            workout.start({ exerciseType: name, sets: fx.sets_goal, reps: fx.rep_goal, activeSide: fx.active_side,
+                            recordCsv: true, prefix: '', voice });
+            const log = workout.coach.onFire;
+            workout.coach.onFire = (e) => {
+                log(e);
+                fired.push({ state: e.state, phrase_id: e.phrase_id, set_number: e.set_number, rep: e.rep,
+                             remaining: e.remaining, reason: e.reason, t: Math.round((e.unix_ms / 1000 - fx.start) * 1000) / 1000 });
+            };
+            const reps = [], states = [];
+            let nextPoll = fx.start + 0.5;
+            fx.frames.forEach((row, f) => {
+                now = fx.start + f / fx.fps;
+                const lms = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 1 }));
+                fx.moving.forEach((i, k) => { lms[i] = { x: row[2 * k], y: row[2 * k + 1], visibility: 1 }; });
+                const result = workout.processFrame(lms, fx.w, fx.h);
+                if (result && result.success) {
+                    const rep = result.rep_completed;
+                    if (rep) {
+                        const ev = workout.session.repEvents[workout.session.repEvents.length - 1];
+                        reps.push({ frame: f, set: ev.set, rep: ev.rep,
+                                    side: rep.side, duration: rep.duration, velocity: rep.velocity, rom: rep.rom,
+                                    shakiness: rep.shakiness, form_score: result.form_score });
+                    }
+                    states.push(result.state ?? `${result.state_left ?? null}/${result.state_right ?? null}`);
+                }
+                while (now >= nextPoll) { workout.status(); nextPoll += 0.5; }
+            });
+
+            const exp = fx.expected;
+            check(workout.setsCompleted === exp.sets_completed, `${name}: sets completed`, `${workout.setsCompleted} vs ${exp.sets_completed}`);
+            check(reps.length === exp.reps.length, `${name}: reps counted`, `${reps.length} vs ${exp.reps.length}`);
+            const stateDiff = states.findIndex((s, i) => s !== String(exp.states[i]).replaceAll('None', 'null'));
+            check(states.length === exp.states.length && stateDiff === -1, `${name}: state machine, frame by frame`,
+                  stateDiff === -1 ? `${states.length} frames` : `first difference at frame ${stateDiff}: ${states[stateDiff]} vs ${exp.states[stateDiff]}`);
+            let repOk = true, repMsg = '';
+            exp.reps.forEach((e, i) => {
+                const g = reps[i];
+                const same = g && g.frame === e.frame && g.set === e.set && g.rep === e.rep && g.side === e.side
+                    && near(g.duration, e.duration) && near(g.velocity, e.velocity) && near(g.rom, e.rom)
+                    && near(g.shakiness, e.shakiness) && g.form_score === e.form_score;
+                if (!same && repOk) { repOk = false; repMsg = `rep ${i + 1}: ${JSON.stringify(g)} vs ${JSON.stringify(e)}`; }
+            });
+            check(repOk, `${name}: per-rep metrics (duration, velocity, ROM, shakiness, form score)`, repMsg);
+            const encOk = fired.length === exp.encouragement.length && exp.encouragement.every((e, i) => {
+                const g = fired[i];
+                return g && g.state === e.state && g.phrase_id === e.phrase_id && g.set_number === e.set_number
+                    && g.rep === e.rep && g.remaining === e.remaining && g.reason === e.reason && near(g.t, e.t, 1e-3);
+            });
+            check(encOk, `${name}: encouragement lines (which, when, why)`,
+                  encOk ? fired.map((e) => `${e.phrase_id}@${e.t}`).join(', ')
+                        : `\n    got      ${JSON.stringify(fired)}\n    expected ${JSON.stringify(exp.encouragement)}`);
+            const files = workout.files();
+            check(files.length === 2 && files[0].text.split('\r\n').length === exp.reps.length + 2,
+                  `${name}: rep CSV has a row per rep, encouragement CSV written`, files.map((f) => f.name).join(', '));
+        }
+
+        out.push('', failures ? `${failures} FAILED` : 'ALL PASSED');
+        const el = document.getElementById('results');
+        el.textContent = out.join('\n');
+        el.className = failures ? 'fail' : 'pass';
+        document.title = failures ? 'FAIL' : 'PASS';
+    </script>
+</body>
+</html>

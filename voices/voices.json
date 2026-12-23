@@ -1,0 +1,48 @@
+{
+  "synced_at": "2026-12-23T11:47:30",
+  "total_lines": 8,
+  "ai": {
+    "id": "ai",
+    "label": "Claribel Dervla",
+    "clips": {
+      "performing_well_1": "ai/performing_well_1.wav",
+      "performing_well_2": "ai/performing_well_2.wav",
+      "slowing_down_1": "ai/slowing_down_1.wav",
+      "slowing_down_2": "ai/slowing_down_2.wav",
+      "struggling_final_1": "ai/struggling_final_1.wav",
+      "struggling_final_2": "ai/struggling_final_2.wav",
+      "set_complete_1": "ai/set_complete_1.wav",
+      "set_complete_2": "ai/set_complete_2.wav"
+    }
+  },
+  "human": [
+    {
+      "id": "19ae2e44b328",
+      "label": "Human voice 1 (friend)",
+      "clips": {
+        "performing_well_1": "human/19ae2e44b328/performing_well_1.wav",
+        "performing_well_2": "human/19ae2e44b328/performing_well_2.wav",
+        "slowing_down_1": "human/19ae2e44b328/slowing_down_1.wav",
+        "slowing_down_2": "human/19ae2e44b328/slowing_down_2.wav",
+        "struggling_final_1": "human/19ae2e44b328/struggling_final_1.wav",
+        "struggling_final_2": "human/19ae2e44b328/struggling_final_2.wav",
+        "set_complete_1": "human/19ae2e44b328/set_complete_1.wav",
+        "set_complete_2": "human/19ae2e44b328/set_complete_2.wav"
+      }
+    },
+    {
+      "id": "99b6b74460b5",
+      "label": "Human voice 2",
+      "clips": {
+        "performing_well_1": "human/99b6b74460b5/performing_well_1.wav",
+        "performing_well_2": "human/99b6b74460b5/performing_well_2.wav",
+        "slowing_down_1": "human/99b6b74460b5/slowing_down_1.wav",
+        "slowing_down_2": "human/99b6b74460b5/slowing_down_2.wav",
+        "struggling_final_1": "human/99b6b74460b5/struggling_final_1.wav",
+        "struggling_final_2": "human/99b6b74460b5/struggling_final_2.wav",
+        "set_complete_1": "human/99b6b74460b5/set_complete_1.wav",
+        "set_complete_2": "human/99b6b74460b5/set_complete_2.wav"
+      }
+    }
+  ]
+}
