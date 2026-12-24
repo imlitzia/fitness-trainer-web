@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateStrip() {
         const link = emg();
+        if (link) link.workoutStatus = unityStatus; // set again if the EMG page reloads
         const s = link ? link.state() : { connected: false };
         const readable = s.connected && s.live;
         valueText.textContent = !readable ? '--' : s.pct !== null ? `${Math.max(0, Math.round(s.pct))}% MVC` : Math.round(s.env);
@@ -70,6 +71,46 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.stroke();
     }
     setInterval(updateStrip, 100);
+
+    // ==================== Workout status for Unity ====================
+    // The flat fields Unity's FitnessDataFetcher.cs reads, named as in the local
+    // app's /get_status. Doesn't call workout.status(): that also triggers the coach.
+    function unityStatus() {
+        const w = window.fitnessWorkout;
+        if (!w) return null;
+        const status = {
+            exercise_running: w.running,
+            exercise_name: 'N/A',
+            current_reps: w.engine.exercise ? w.engine.getCounter() : 0,
+            current_set: w.running ? w.setsCompleted + 1 : 0,
+            total_sets: w.setsGoal,
+            rep_goal: w.repGoal,
+            until_failure: Boolean(w.untilFailure),
+        };
+        if (w.running && w.engine.exercise) {
+            const ex = w.engine.getStatus();
+            const signals = ex.signals || {};
+            Object.assign(status, {
+                exercise_name: ex.display_name || ex.name || 'N/A',
+                form_score: ex.form_score ?? 100,
+                fatigue_score: ex.fatigue_score ?? 100,
+                live_shakiness: ex.live_shakiness ?? 0,
+                rep_velocity: signals.velocity?.current_deg_per_sec ?? 0,
+                rom_deg: signals.rom?.current_deg ?? 0,
+            });
+        }
+        const f = w.facialStatus;
+        if (f && Object.keys(f).length) {
+            Object.assign(status, {
+                facial_fatigue_score: f.facial_fatigue_score ?? 100,
+                facial_fatigue_level: f.facial_fatigue_level ?? 'fresh',
+                face_detected: Boolean(f.face_detected),
+                eyes_ear: f.facial_signals?.ear?.current ?? 0,
+                blink_rate: f.facial_signals?.blink_rate_per_min ?? 0,
+            });
+        }
+        return status;
+    }
 
     // ==================== Recording with the workout ====================
     function showSaved(text, isError) {

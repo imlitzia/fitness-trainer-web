@@ -281,7 +281,7 @@ details ul{margin:8px 0 0;padding-left:18px;font-size:13px}
 
   <section class="card">
     <h2>Unity VR display <span class="r"><span class="pill" id="vrStatus" data-s="off"><span class="dot"></span><span id="vrStatusText">Off</span></span></span></h2>
-    <label class="row"><input type="checkbox" data-setting="vrOn"> Send live data to Unity</label>
+    <label class="row"><input type="checkbox" data-setting="vrOn"> Send live data to Unity (EMG and workout reps)</label>
     <div class="form" style="margin-top:8px">
       <label>Address<input type="text" data-setting="vrHost" placeholder="127.0.0.1"></label>
       <label>Port<input type="number" data-setting="vrPort" min="1" max="65535"></label>
@@ -842,6 +842,7 @@ function vrTick(){
   const now = performance.now();
   if (!vrOpen() || now - vr.lastSend < VR_PERIOD || vr.ws.bufferedAmount > 65536) return;
   vr.lastSend = now;
+  const workout = window.EMG.workoutStatus && window.EMG.workoutStatus();
   const thr = thresholdADC(), recSec = rec && rec.t0 != null ? (lastT - rec.t0) / 1000 : 0;
   vr.ws.send(JSON.stringify({
     live: streaming() && disp.count > 0 && now - lastSampleWall < 1500,
@@ -853,6 +854,7 @@ function vrTick(){
     calibrating: cal ? cal.kind : '', calLeft: cal ? (cal.end == null ? cal.dur : Math.max(0, cal.end - lastT)) / 1000 : 0,
     muscle: String(meta.muscle), exercise: String(meta.exercise), setNumber: +meta.set_number || 0,
     trace: vr.trace,
+    workoutJson: workout ? JSON.stringify(workout) : '', // read by FitnessDataFetcher.cs
   }));
   vr.trace = [];
 }
@@ -1110,6 +1112,7 @@ window.addEventListener('beforeunload', e => { if (rec){ e.preventDefault(); e.r
 // Used by static/js/emg_link.js on the page that embeds this one.
 window.EMG = {
   onWorkoutTrial: null, // called with the trial once a workout recording is saved
+  workoutStatus: null,  // returns the camera workout's status, sent on to Unity
   state(){
     const live = streaming() && disp.count > 0 && performance.now() - lastSampleWall < 1500;
     return {connected: streaming(), live, sim: source === 'sim', env: det.sm, pct: calib.mvc != null && det.sm != null ? pctMVC(det.sm, calib) : null,
