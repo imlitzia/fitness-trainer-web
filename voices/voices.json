@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-24T11:28:59",
+  "synced_at": "2026-12-24T16:36:19",
   "total_lines": 16,
   "ai": {
     "id": "ai",
@@ -110,6 +110,50 @@
         "new_best_2": "human/7283c6e9f561/new_best_2.wav",
         "failure_reached_1": "human/7283c6e9f561/failure_reached_1.wav",
         "failure_reached_2": "human/7283c6e9f561/failure_reached_2.wav"
+      }
+    },
+    {
+      "id": "9b7b64de9fe3",
+      "label": "Human voice 5",
+      "clips": {
+        "performing_well_1": "human/9b7b64de9fe3/performing_well_1.wav",
+        "performing_well_2": "human/9b7b64de9fe3/performing_well_2.wav",
+        "slowing_down_1": "human/9b7b64de9fe3/slowing_down_1.wav",
+        "slowing_down_2": "human/9b7b64de9fe3/slowing_down_2.wav",
+        "struggling_final_1": "human/9b7b64de9fe3/struggling_final_1.wav",
+        "struggling_final_2": "human/9b7b64de9fe3/struggling_final_2.wav",
+        "set_complete_1": "human/9b7b64de9fe3/set_complete_1.wav",
+        "set_complete_2": "human/9b7b64de9fe3/set_complete_2.wav",
+        "push_on_1": "human/9b7b64de9fe3/push_on_1.wav",
+        "push_on_2": "human/9b7b64de9fe3/push_on_2.wav",
+        "one_more_1": "human/9b7b64de9fe3/one_more_1.wav",
+        "one_more_2": "human/9b7b64de9fe3/one_more_2.wav",
+        "new_best_1": "human/9b7b64de9fe3/new_best_1.wav",
+        "new_best_2": "human/9b7b64de9fe3/new_best_2.wav",
+        "failure_reached_1": "human/9b7b64de9fe3/failure_reached_1.wav",
+        "failure_reached_2": "human/9b7b64de9fe3/failure_reached_2.wav"
+      }
+    },
+    {
+      "id": "d2c2899052c0",
+      "label": "Human voice 6",
+      "clips": {
+        "performing_well_1": "human/d2c2899052c0/performing_well_1.wav",
+        "performing_well_2": "human/d2c2899052c0/performing_well_2.wav",
+        "slowing_down_1": "human/d2c2899052c0/slowing_down_1.wav",
+        "slowing_down_2": "human/d2c2899052c0/slowing_down_2.wav",
+        "struggling_final_1": "human/d2c2899052c0/struggling_final_1.wav",
+        "struggling_final_2": "human/d2c2899052c0/struggling_final_2.wav",
+        "set_complete_1": "human/d2c2899052c0/set_complete_1.wav",
+        "set_complete_2": "human/d2c2899052c0/set_complete_2.wav",
+        "push_on_1": "human/d2c2899052c0/push_on_1.wav",
+        "push_on_2": "human/d2c2899052c0/push_on_2.wav",
+        "one_more_1": "human/d2c2899052c0/one_more_1.wav",
+        "one_more_2": "human/d2c2899052c0/one_more_2.wav",
+        "new_best_1": "human/d2c2899052c0/new_best_1.wav",
+        "new_best_2": "human/d2c2899052c0/new_best_2.wav",
+        "failure_reached_1": "human/d2c2899052c0/failure_reached_1.wav",
+        "failure_reached_2": "human/d2c2899052c0/failure_reached_2.wav"
       }
     }
   ]
