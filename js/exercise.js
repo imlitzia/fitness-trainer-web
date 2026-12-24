@@ -652,7 +652,7 @@ export class ExerciseEngine {
         if (!ex) return;
         const lines = [
             [`Exercise: ${this.info.name || this.exerciseName}`, '#0e1d76'],
-            [`Reps Goal: ${repGoal}`, '#0e1d76'],
+            [`Reps Goal: ${repGoal || 'Until failure'}`, '#0e1d76'],
             [`Sets Goal: ${setsGoal}`, '#0e1d76'],
             [`Current Set: ${setsCompleted + 1}`, '#0e1d76'],
         ];

@@ -24,6 +24,16 @@ const startBtn = $('start-btn');
 const stopBtn = $('stop-btn');
 const setsInput = $('sets');
 const repsInput = $('reps');
+const setModeSelect = $('set-mode');
+const setModeHint = $('set-mode-hint');
+const repsGroup = $('reps-group');
+const failureTimeoutGroup = $('failure-timeout-group');
+const failureTimeoutInput = $('failure-timeout');
+const endSetBtn = $('end-set-btn');
+const bestRepsItem = $('best-reps-item');
+const bestReps = $('best-reps');
+const failureCountdownItem = $('failure-countdown-item');
+const failureCountdown = $('failure-countdown');
 const armSelectGroup = $('arm-select-group');
 const armSelect = $('arm-select');
 const currentExercise = $('current-exercise');
@@ -119,6 +129,50 @@ function showCsvHint(message, active = true) {
 }
 
 redownloadBtn.addEventListener('click', () => downloadAll(lastFiles));
+
+// ==================== Set goal: fixed reps / until failure ====================
+setModeSelect.value = localStorage.getItem('setMode') === 'failure' ? 'failure' : 'fixed';
+failureTimeoutInput.value = localStorage.getItem('failureTimeout') || '10';
+
+const isDurationExercise = (name) => Boolean(name && definitions[name] && definitions[name].info.type === 'duration');
+
+function updateSetMode() {
+    const durationEx = isDurationExercise(selectedExercise);
+    setModeSelect.options[1].disabled = durationEx;
+    const failure = setModeSelect.value === 'failure' && !durationEx;
+    repsGroup.classList.toggle('hidden', failure);
+    failureTimeoutGroup.classList.toggle('hidden', !failure);
+    setModeHint.textContent = durationEx
+        ? 'Timed holds always use a fixed number of holds.'
+        : failure
+            ? `No rep goal: each set continues until the participant can't or won't do another rep. It ends after ${failureTimeoutInput.value || 10} s without a rep (timed from the first rep), or click "End set" / press F.`
+            : '';
+}
+setModeSelect.addEventListener('change', () => { localStorage.setItem('setMode', setModeSelect.value); updateSetMode(); });
+failureTimeoutInput.addEventListener('input', () => { localStorage.setItem('failureTimeout', failureTimeoutInput.value); updateSetMode(); });
+
+endSetBtn.addEventListener('click', endSetAtFailure);
+document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'f' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    if (!endSetBtn.classList.contains('hidden')) { e.preventDefault(); endSetAtFailure(); }
+});
+
+function endSetAtFailure() {
+    if (!workoutRunning || !workout.untilFailure) return;
+    showSetResult(workout.endSet());
+}
+
+// Overlay when a set ends (from the frame loop, the timeout or "End set")
+function showSetResult(result) {
+    if (!result || !result.setCompleted) return;
+    const failureText = workout.untilFailure ? `: ${result.setReps} REPS` : ' COMPLETE!';
+    overlayMessage = result.finished
+        ? { text: workout.untilFailure ? `WORKOUT COMPLETE! Set ${result.setCompleted}${failureText}`
+                                       : `WORKOUT COMPLETE! Avg Score: ${result.avgFormScore}`,
+            color: 'rgb(0,200,0)', until: performance.now() + 4000 }
+        : { text: `SET ${result.setCompleted}${failureText}`, color: 'rgb(200,0,0)', until: performance.now() + 2500 };
+}
 
 // ==================== Models and camera ====================
 function loadTrackers() {
@@ -253,13 +307,11 @@ function frameLoop() {
             const result = workout.processFrame(landmarks, w, h);
             if (result && result.success) {
                 lastResult = result;
-                if (result.setCompleted) {
-                    overlayMessage = result.finished
-                        ? { text: `WORKOUT COMPLETE! Avg Score: ${result.avgFormScore}`, color: 'rgb(0,200,0)', until: performance.now() + 4000 }
-                        : { text: `SET ${result.setCompleted} COMPLETE!`, color: 'rgb(200,0,0)', until: performance.now() + 2500 };
-                }
+                showSetResult(result);
             }
         }
+        // Until failure: no rep for the timeout ends the set, person in view or not
+        showSetResult(workout.tick());
         const engine = workout.engine;
         if (landmarks) engine.drawVisualization(g, landmarks, w, h);
         if (lastResult && lastResult.feedback) engine.drawFeedback(g, lastResult.feedback, h);
@@ -359,6 +411,7 @@ function selectExercise(name) {
     // Only bilateral exercises offer a single-arm mode; reset it for each exercise
     armSelect.value = 'both';
     armSelectGroup.classList.toggle('hidden', !info.bilateral);
+    updateSetMode();
 }
 
 categoryTabs.forEach((tab) => tab.addEventListener('click', () => {
@@ -373,8 +426,14 @@ startBtn.addEventListener('click', async () => {
     if (startBtn.disabled) return;
     if (!selectedExercise) { alert('Please select an exercise first!'); return; }
     const sets = parseInt(setsInput.value, 10), reps = parseInt(repsInput.value, 10);
-    if (isNaN(sets) || sets < 1 || isNaN(reps) || reps < 1) {
+    const untilFailure = setModeSelect.value === 'failure' && !isDurationExercise(selectedExercise);
+    const failureTimeout = parseFloat(failureTimeoutInput.value);
+    if (isNaN(sets) || sets < 1 || (!untilFailure && (isNaN(reps) || reps < 1))) {
         alert('Please enter valid numbers for sets and repetitions.');
+        return;
+    }
+    if (untilFailure && (isNaN(failureTimeout) || failureTimeout < 4 || failureTimeout > 60)) {
+        alert('The no-rep time must be between 4 and 60 seconds.');
         return;
     }
     startBtn.disabled = true;
@@ -390,7 +449,8 @@ startBtn.addEventListener('click', async () => {
         const activeSide = armSelectGroup.classList.contains('hidden') ? 'both' : armSelect.value;
         faceTracker.reset();
         const res = workout.start({ exerciseType: selectedExercise, sets, reps, activeSide,
-                                    recordCsv: csvRecordEnabled, prefix: csvPrefixInput.value, voice });
+                                    recordCsv: csvRecordEnabled, prefix: csvPrefixInput.value, voice,
+                                    untilFailure, failureTimeout });
         if (!res.success) throw new Error(res.error);
         workout.coach.setEnabled(encouragementEnabled);
 
@@ -399,6 +459,10 @@ startBtn.addEventListener('click', async () => {
         overlayMessage = null;
         stopBtn.disabled = false;
         setConditionLocked(true);
+        setModeSelect.disabled = true;
+        endSetBtn.classList.toggle('hidden', !untilFailure);
+        bestRepsItem.classList.toggle('hidden', !untilFailure || sets < 2);
+        failureCountdownItem.classList.toggle('hidden', !untilFailure);
         redownloadBtn.classList.add('hidden');
         showCsvHint(csvRecordEnabled ? `Recording this session. Files download when it ends: ${res.base}.csv` : '');
         showVoiceStatus(voice);
@@ -410,7 +474,9 @@ startBtn.addEventListener('click', async () => {
         }));
         currentExercise.textContent = details.name;
         currentSet.textContent = `1 / ${sets}`;
-        currentReps.textContent = `0 / ${reps}`;
+        currentReps.textContent = untilFailure ? '0 (until failure)' : `0 / ${reps}`;
+        bestReps.textContent = '--';
+        failureCountdown.textContent = 'after the first rep';
         formScore.textContent = '100';
         formGrade.textContent = 'A';
         formGrade.className = 'status-value form-grade grade-a';
@@ -450,6 +516,7 @@ window.addEventListener('beforeunload', (e) => {
 
 // ==================== Status (every 500 ms, like the old /get_status poll) ====================
 function checkStatus() {
+    showSetResult(workout.tick()); // also here: the frame loop pauses when the tab is in the background
     const data = workout.status();
     if (!data.exercise_running && workoutRunning) {
         // Workout has ended. The last set's "set complete" line comes in this
@@ -460,7 +527,17 @@ function checkStatus() {
         return;
     }
     currentSet.textContent = `${data.current_set} / ${data.total_sets}`;
-    currentReps.textContent = `${data.current_reps} / ${data.rep_goal}`;
+    if (data.until_failure) {
+        currentReps.textContent = `${data.current_reps} (until failure)`;
+        bestReps.textContent = data.best_reps ? `${data.best_reps} reps` : '--';
+        const idle = data.since_last_rep;
+        const left = idle === null ? null : Math.max(0, data.failure_timeout - idle);
+        failureCountdown.textContent = left === null ? 'after the first rep'
+            : idle < 2 ? `after ${data.failure_timeout} s without a rep` : `in ${Math.ceil(left)} s without a rep`;
+        failureCountdown.classList.toggle('urgent', left !== null && idle >= 2);
+    } else {
+        currentReps.textContent = `${data.current_reps} / ${data.rep_goal}`;
+    }
     if (data.form_score !== undefined) {
         formScore.textContent = Math.round(data.avg_form_score || data.form_score);
         const grade = data.form_grade || 'A';
@@ -665,6 +742,11 @@ function resetWorkoutUI() {
     startBtn.disabled = false;
     stopBtn.disabled = true;
     setConditionLocked(false);
+    setModeSelect.disabled = false;
+    endSetBtn.classList.add('hidden');
+    bestRepsItem.classList.add('hidden');
+    failureCountdownItem.classList.add('hidden');
+    failureCountdown.classList.remove('urgent');
     clearInterval(statusCheckInterval);
     statusCheckInterval = null;
     currentExercise.textContent = 'None';
@@ -705,6 +787,7 @@ async function init() {
     window.fitnessWorkout = workout; // for the console and the EMG link
     exerciseCount.textContent = `(${Object.keys(definitions).length} exercises)`;
     renderExercises();
+    updateSetMode();
     renderHumanVoices();
     showVoiceStatus(resolveVoice(catalog));
     loadTrackers().catch(() => {}); // start downloading the models straight away

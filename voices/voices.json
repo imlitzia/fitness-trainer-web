@@ -1,6 +1,6 @@
 {
-  "synced_at": "2026-12-23T16:02:27",
-  "total_lines": 8,
+  "synced_at": "2026-12-24T11:28:59",
+  "total_lines": 16,
   "ai": {
     "id": "ai",
     "label": "Claribel Dervla",
@@ -12,7 +12,15 @@
       "struggling_final_1": "ai/struggling_final_1.wav",
       "struggling_final_2": "ai/struggling_final_2.wav",
       "set_complete_1": "ai/set_complete_1.wav",
-      "set_complete_2": "ai/set_complete_2.wav"
+      "set_complete_2": "ai/set_complete_2.wav",
+      "push_on_1": "ai/push_on_1.wav",
+      "push_on_2": "ai/push_on_2.wav",
+      "one_more_1": "ai/one_more_1.wav",
+      "one_more_2": "ai/one_more_2.wav",
+      "new_best_1": "ai/new_best_1.wav",
+      "new_best_2": "ai/new_best_2.wav",
+      "failure_reached_1": "ai/failure_reached_1.wav",
+      "failure_reached_2": "ai/failure_reached_2.wav"
     }
   },
   "human": [
@@ -27,7 +35,15 @@
         "struggling_final_1": "human/19ae2e44b328/struggling_final_1.wav",
         "struggling_final_2": "human/19ae2e44b328/struggling_final_2.wav",
         "set_complete_1": "human/19ae2e44b328/set_complete_1.wav",
-        "set_complete_2": "human/19ae2e44b328/set_complete_2.wav"
+        "set_complete_2": "human/19ae2e44b328/set_complete_2.wav",
+        "push_on_1": "human/19ae2e44b328/push_on_1.wav",
+        "push_on_2": "human/19ae2e44b328/push_on_2.wav",
+        "one_more_1": "human/19ae2e44b328/one_more_1.wav",
+        "one_more_2": "human/19ae2e44b328/one_more_2.wav",
+        "new_best_1": "human/19ae2e44b328/new_best_1.wav",
+        "new_best_2": "human/19ae2e44b328/new_best_2.wav",
+        "failure_reached_1": "human/19ae2e44b328/failure_reached_1.wav",
+        "failure_reached_2": "human/19ae2e44b328/failure_reached_2.wav"
       }
     },
     {
@@ -41,7 +57,15 @@
         "struggling_final_1": "human/99b6b74460b5/struggling_final_1.wav",
         "struggling_final_2": "human/99b6b74460b5/struggling_final_2.wav",
         "set_complete_1": "human/99b6b74460b5/set_complete_1.wav",
-        "set_complete_2": "human/99b6b74460b5/set_complete_2.wav"
+        "set_complete_2": "human/99b6b74460b5/set_complete_2.wav",
+        "push_on_1": "human/99b6b74460b5/push_on_1.wav",
+        "push_on_2": "human/99b6b74460b5/push_on_2.wav",
+        "one_more_1": "human/99b6b74460b5/one_more_1.wav",
+        "one_more_2": "human/99b6b74460b5/one_more_2.wav",
+        "new_best_1": "human/99b6b74460b5/new_best_1.wav",
+        "new_best_2": "human/99b6b74460b5/new_best_2.wav",
+        "failure_reached_1": "human/99b6b74460b5/failure_reached_1.wav",
+        "failure_reached_2": "human/99b6b74460b5/failure_reached_2.wav"
       }
     },
     {
@@ -55,7 +79,15 @@
         "struggling_final_1": "human/dc0ca029cffc/struggling_final_1.wav",
         "struggling_final_2": "human/dc0ca029cffc/struggling_final_2.wav",
         "set_complete_1": "human/dc0ca029cffc/set_complete_1.wav",
-        "set_complete_2": "human/dc0ca029cffc/set_complete_2.wav"
+        "set_complete_2": "human/dc0ca029cffc/set_complete_2.wav",
+        "push_on_1": "human/dc0ca029cffc/push_on_1.wav",
+        "push_on_2": "human/dc0ca029cffc/push_on_2.wav",
+        "one_more_1": "human/dc0ca029cffc/one_more_1.wav",
+        "one_more_2": "human/dc0ca029cffc/one_more_2.wav",
+        "new_best_1": "human/dc0ca029cffc/new_best_1.wav",
+        "new_best_2": "human/dc0ca029cffc/new_best_2.wav",
+        "failure_reached_1": "human/dc0ca029cffc/failure_reached_1.wav",
+        "failure_reached_2": "human/dc0ca029cffc/failure_reached_2.wav"
       }
     },
     {
@@ -69,7 +101,15 @@
         "struggling_final_1": "human/7283c6e9f561/struggling_final_1.wav",
         "struggling_final_2": "human/7283c6e9f561/struggling_final_2.wav",
         "set_complete_1": "human/7283c6e9f561/set_complete_1.wav",
-        "set_complete_2": "human/7283c6e9f561/set_complete_2.wav"
+        "set_complete_2": "human/7283c6e9f561/set_complete_2.wav",
+        "push_on_1": "human/7283c6e9f561/push_on_1.wav",
+        "push_on_2": "human/7283c6e9f561/push_on_2.wav",
+        "one_more_1": "human/7283c6e9f561/one_more_1.wav",
+        "one_more_2": "human/7283c6e9f561/one_more_2.wav",
+        "new_best_1": "human/7283c6e9f561/new_best_1.wav",
+        "new_best_2": "human/7283c6e9f561/new_best_2.wav",
+        "failure_reached_1": "human/7283c6e9f561/failure_reached_1.wav",
+        "failure_reached_2": "human/7283c6e9f561/failure_reached_2.wav"
       }
     }
   ]

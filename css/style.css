@@ -879,3 +879,9 @@ header p {
 .panel-toggle-bar .toggle-btn {
     flex: 0 0 auto;
 }
+
+/* Repetitions until failure */
+.end-set-btn { width: 100%; margin-top: 10px; background: #c0392b; color: #fff; font-size: 1.05rem; }
+.end-set-btn:hover { background: #a93226; }
+.status-item.hidden { display: none; }
+#failure-countdown.urgent { color: #c0392b; }

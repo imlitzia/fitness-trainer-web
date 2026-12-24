@@ -1,6 +1,14 @@
 // One workout session: what app.py's /start_exercise, frame loop, /get_status
 // and /stop_exercise did on the server, now in the page. Keeps the session's
-// data (rep CSV, encouragement CSV, rep times for the EMG file) in memory.
+// data (rep CSV, encouragement CSV, set CSV, rep times for the EMG file) in memory.
+//
+// Two set modes:
+//   fixed reps      the set ends when the rep goal is reached (as before)
+//   until failure   no rep goal: the set ends when the participant can't or
+//                   won't do another rep - automatically after failureTimeout
+//                   seconds without a completed rep (counted from the set's
+//                   first rep, so the rest before a set never ends it), or
+//                   when the experimenter clicks "End set" (endSet()).
 
 import { ExerciseEngine } from './exercise.js';
 import { EncouragementCoach } from './coach.js';
@@ -13,7 +21,22 @@ const REP_FIELDS = [
 export const ENCOURAGEMENT_FIELDS = [
     'unix_ms', 'time', 'set', 'rep', 'remaining', 'state', 'phrase_id', 'text', 'reason',
     'condition', 'voice', 'audio_file', 'fatigue_score', 'fatigue_level', 'velocity_ratio',
+    'mode', 'reps_after',   // reps_after: reps the participant still did in that set after the line
 ];
+// One row per set: the performance outcome (persistence) of each set
+export const SET_FIELDS = [
+    'set_number', 'mode', 'rep_goal', 'reps_completed', 'end_reason', 'set_start', 'set_duration_sec',
+    'time_to_last_rep_sec', 'time_since_last_rep_sec', 'avg_rep_duration_sec', 'last_rep_duration_sec',
+    'first_rep_velocity', 'last_rep_velocity', 'fatigue_score_end', 'fatigue_level_end', 'avg_form_score',
+    'best_earlier_set', 'encouragement_lines', 'one_more_prompts', 'reps_after_first_one_more',
+    'failure_timeout_sec',
+];
+export const END_REASONS = {
+    goal: 'goal_reached',                 // fixed reps: rep goal reached
+    timeout: 'no_rep_timeout',            // until failure: no rep for failureTimeout seconds (unable)
+    participant: 'participant_stopped',   // until failure: "End set" clicked (unwilling / can't continue)
+    workout: 'workout_stopped',           // Stop Workout clicked mid-set
+};
 const round = (x, d) => { const f = 10 ** d; return Math.round(Number(x || 0) * f) / f; };
 
 export class Workout {
@@ -27,18 +50,26 @@ export class Workout {
         this.setsGoal = 0;
         this.repGoal = 0;
         this.setsCompleted = 0;
+        this.untilFailure = false;
+        this.failureTimeout = 10;
         this.facialStatus = {};
         this.voice = null;      // resolved voice for this session (locked at start)
         this.session = null;    // data of the current/last session
     }
 
-    start({ exerciseType, sets, reps, activeSide, recordCsv, prefix, voice }) {
+    start({ exerciseType, sets, reps, activeSide, recordCsv, prefix, voice,
+            untilFailure = false, failureTimeout = 10 }) {
         if (!this.engine.setExercise(exerciseType)) {
             return { success: false, error: `Unknown exercise: ${exerciseType}` };
         }
+        if (untilFailure && this.engine.info.type === 'duration') {
+            return { success: false, error: 'Until failure is for repetition exercises, not timed holds.' };
+        }
         this.exerciseType = exerciseType;
         this.setsGoal = sets;
-        this.repGoal = reps;
+        this.untilFailure = Boolean(untilFailure);
+        this.repGoal = this.untilFailure ? 0 : reps;
+        this.failureTimeout = failureTimeout;
         this.setsCompleted = 0;
         this.voice = voice;
         this.coach.reset();
@@ -54,16 +85,55 @@ export class Workout {
             repRows: [],
             encouragementRows: [],
             repEvents: [],   // {unix_ms, set, rep, side}: marks the reps in the EMG file
+            setRows: [],
+            mode: this.untilFailure ? 'until_failure' : 'fixed_reps',
             ended: false,
         };
+        this._startSet();
         this.running = true;
-        console.log(`Started exercise: ${exerciseType}, goal: ${reps} reps x ${sets} sets`);
+        console.log(`Started exercise: ${exerciseType}, goal: ${this.untilFailure ? 'until failure' : `${reps} reps`} x ${sets} sets`);
         return { success: true, base };
     }
 
     stop() {
+        if (this.running && this.session) this._recordSet(END_REASONS.workout, this.engine.getStatus());
         this.running = false;
         if (this.session) this.session.ended = true;
+    }
+
+    _startSet() {
+        this.setStartedAt = this.clock();
+        this.lastRepAt = null;      // last completed rep of this set
+        this.firstRepAt = null;
+    }
+
+    /** Most reps in an earlier set of this workout. */
+    bestReps() {
+        const rows = this.session ? this.session.setRows : [];
+        return rows.reduce((m, r) => Math.max(m, r.reps_completed), 0);
+    }
+
+    /** Seconds since this set's last rep, or null before its first rep. */
+    sinceLastRep() {
+        return this.lastRepAt === null ? null : this.clock() - this.lastRepAt;
+    }
+
+    /**
+     * Call every frame, also frames without a person in view (walking away is
+     * stopping too). Until failure: ends the set after failureTimeout seconds
+     * without a rep. Returns {setCompleted, finished, ...} when it ends one.
+     */
+    tick() {
+        if (!this.running || !this.untilFailure) return null;
+        const idle = this.sinceLastRep();
+        if (idle === null || idle < this.failureTimeout) return null;
+        return this._completeSet(END_REASONS.timeout, {});
+    }
+
+    /** Until failure: the experimenter ends the set ("can't / won't do another"). */
+    endSet(reason = END_REASONS.participant) {
+        if (!this.running) return null;
+        return this._completeSet(reason, {});
     }
 
     /**
@@ -81,25 +151,73 @@ export class Workout {
             const repInSet = this.engine.getCounter();
             s.repEvents.push({ unix_ms: Math.round(this.clock() * 1000), set: this.setsCompleted + 1,
                                rep: repInSet, side: rep.side || 'both' });
+            this.lastRepAt = this.clock();
+            if (this.firstRepAt === null) this.firstRepAt = this.lastRepAt;
             if (s.recordCsv) this._logRep(repInSet, rep, rep.angles || result.angles || {}, result.form_score);
         }
 
+        if (!this.untilFailure && this.engine.getCounter() >= this.repGoal) this._completeSet(END_REASONS.goal, result);
+        return result;
+    }
+
+    /** End the current set: voice line, set row, next set or end of workout. */
+    _completeSet(endReason, result) {
         const counter = this.engine.getCounter();
-        if (counter >= this.repGoal) {
-            this.setsCompleted += 1;
-            const finished = this.engine.getStatus(); // before reset() clears the fatigue data
-            this.coach.onSetComplete({ setNumber: this.setsCompleted, reps: counter,
-                                       fatigueScore: finished.fatigue_score ?? 100,
-                                       fatigueLevel: finished.fatigue_level ?? 'fresh' });
-            this.engine.reset();
-            result.setCompleted = this.setsCompleted;
-            if (this.setsCompleted >= this.setsGoal) {
-                result.finished = true;
-                result.avgFormScore = finished.avg_form_score;
-                this.stop();
-            }
+        const finished = this.engine.getStatus(); // before reset() clears the fatigue data
+        this._recordSet(endReason, finished);
+        this.setsCompleted += 1;
+        this.coach.onSetComplete({ setNumber: this.setsCompleted, reps: counter,
+                                   fatigueScore: finished.fatigue_score ?? 100,
+                                   fatigueLevel: finished.fatigue_level ?? 'fresh',
+                                   untilFailure: this.untilFailure, endReason });
+        this.engine.reset();
+        this._startSet();
+        result.setCompleted = this.setsCompleted;
+        result.setReps = counter;
+        result.endReason = endReason;
+        if (this.setsCompleted >= this.setsGoal) {
+            result.finished = true;
+            result.avgFormScore = finished.avg_form_score;
+            this.running = false;
+            if (this.session) this.session.ended = true;
         }
         return result;
+    }
+
+    /** The set's row for the set CSV, and reps_after for the lines said during it. */
+    _recordSet(endReason, ex) {
+        const s = this.session;
+        const setNumber = this.setsCompleted + 1;
+        const reps = this.engine.getCounter();
+        const now = this.clock();
+        const lines = s.encouragementRows.filter((r) => r.set === setNumber);
+        for (const r of lines) r.reps_after = Math.max(0, reps - r.rep);
+        const oneMore = lines.filter((r) => r.state === 'one_more');
+        const repsHere = s.repRows.filter((r) => r.set_number === setNumber);
+        const durations = (ex.rep_durations || []).filter((d) => d > 0);
+        s.setRows.push({
+            set_number: setNumber,
+            mode: s.mode,
+            rep_goal: this.untilFailure ? '' : this.repGoal,
+            reps_completed: reps,
+            end_reason: endReason,
+            set_start: isoSeconds(new Date(this.setStartedAt * 1000)),
+            set_duration_sec: round(now - this.setStartedAt, 2),
+            time_to_last_rep_sec: this.lastRepAt === null ? '' : round(this.lastRepAt - this.setStartedAt, 2),
+            time_since_last_rep_sec: this.lastRepAt === null ? '' : round(now - this.lastRepAt, 2),
+            avg_rep_duration_sec: durations.length ? round(durations.reduce((a, b) => a + b, 0) / durations.length, 3) : '',
+            last_rep_duration_sec: durations.length ? round(durations[durations.length - 1], 3) : '',
+            first_rep_velocity: repsHere.length ? repsHere[0].rep_velocity_deg_per_sec : '',
+            last_rep_velocity: repsHere.length ? repsHere[repsHere.length - 1].rep_velocity_deg_per_sec : '',
+            fatigue_score_end: ex.fatigue_score ?? '',
+            fatigue_level_end: ex.fatigue_level ?? '',
+            avg_form_score: ex.avg_form_score ?? '',
+            best_earlier_set: this.untilFailure ? this.bestReps() : '',
+            encouragement_lines: lines.length,
+            one_more_prompts: oneMore.length,
+            reps_after_first_one_more: oneMore.length ? oneMore[0].reps_after : '',
+            failure_timeout_sec: this.untilFailure ? this.failureTimeout : '',
+        });
     }
 
     /** Same fields as app.py's /get_status. Also lets the coach decide on a line. */
@@ -112,6 +230,10 @@ export class Workout {
             current_set: this.running ? this.setsCompleted + 1 : 0,
             total_sets: this.setsGoal,
             rep_goal: this.repGoal,
+            until_failure: this.untilFailure,
+            failure_timeout: this.failureTimeout,
+            best_reps: this.untilFailure ? this.bestReps() : 0,
+            since_last_rep: this.running ? this.sinceLastRep() : null,
         };
         if (running) {
             const ex = this.engine.getStatus();
@@ -131,6 +253,8 @@ export class Workout {
                 fatigueScore: status.fatigue_score, fatigueLevel: status.fatigue_level,
                 fatigueSignals: status.fatigue_signals, repDurations: ex.rep_durations || [],
                 currentRepElapsed: ex.current_rep_elapsed || 0,
+                untilFailure: this.untilFailure, sinceLastRep: status.since_last_rep,
+                bestReps: status.best_reps, failureTimeout: this.failureTimeout,
             });
         }
         // Outside the running check: the last set's "set complete" line arrives
@@ -186,6 +310,8 @@ export class Workout {
             voice: voice.label,
             audio_file: path || '(browser speech fallback)',
             velocity_ratio: event.velocity_ratio ?? '',
+            mode: s.mode,
+            reps_after: event.state === 'set_complete' || event.state === 'failure_reached' ? 0 : '',
         });
     }
 
@@ -195,6 +321,7 @@ export class Workout {
         if (!s || !s.recordCsv) return [];
         const out = [{ name: `${s.base}.csv`,
                        text: toCsv(REP_FIELDS.concat(s.angleKeys.map((k) => `angle_${k}`)), s.repRows) }];
+        if (s.setRows.length) out.push({ name: `${s.base}_sets.csv`, text: toCsv(SET_FIELDS, s.setRows) });
         if (s.encouragementRows.length) {
             out.push({ name: `${s.base}_encouragement.csv`, text: toCsv(ENCOURAGEMENT_FIELDS, s.encouragementRows) });
         }

@@ -25,10 +25,11 @@ The JavaScript is a line-by-line port. `tests/` checks it against the Python cod
 ## Running a session
 
 1. Open the site in **Chrome** (desktop). Allow the camera when asked.
-2. Pick the exercise, sets and reps. Type a **file name prefix** such as the participant ID and condition
+2. Pick the exercise and sets, and a **set goal**: a fixed number of reps, or
+   [repetitions until failure](#repetitions-until-failure). Type a **file name prefix** such as the participant ID and condition
    (`P07_human`). It goes at the front of every file name.
 3. Choose the **voice condition**: *Human voice (cloned)* (then pick the recorded voice) or *AI voice*.
-   The status line must say *all 8 lines ready*.
+   The status line must say *all 16 lines ready*.
 4. Optional: connect the EMG sensor in the **Muscle (EMG)** tab and calibrate. Keep *Record EMG with
    workout* ticked.
 5. Click **Start Workout**. When the last set ends, or you click **Stop Workout**, the files download:
@@ -36,7 +37,8 @@ The JavaScript is a line-by-line port. `tests/` checks it against the Python cod
    | File | Contents |
    |---|---|
    | `P07_human_bicep_curl_20261223_142501.csv` | one row per rep: timing, velocity, range of motion, side, shakiness, form score, angles |
-   | `..._encouragement.csv` | every line the coach played: when, which state, why, condition, voice, audio file |
+   | `..._sets.csv` | one row per set: reps completed, why the set ended, set duration, time to the last rep, rep speed at the start and end, fatigue and form at the end, best earlier set, how many lines were played and how many reps followed the first "one more" |
+   | `..._encouragement.csv` | every line the coach played: when, which state, why, condition, voice, audio file, set mode, and `reps_after` (reps the participant still did in that set after the line) |
    | `..._emg.csv` | the EMG recording, with the camera's reps marked (when EMG was recorded) |
 
    The first time, Chrome asks whether the site may **download multiple files**: click *Allow*. If a
@@ -48,6 +50,39 @@ During a session:
   between the Workout and Muscle tabs on the page itself is fine.
 - The first visit downloads about 27 MB of tracking models. After that Chrome caches them.
 - Turn the laptop volume up: clips play through the browser.
+
+## Repetitions until failure
+
+Choose **Set goal → Repetitions until failure**. A set has no rep goal: it continues until the participant
+can't or won't do another rep. That measures persistence, and comparing conditions shows the voice's
+motivational effect.
+
+A set ends in one of two ways. The set CSV's `end_reason` records which:
+
+| `end_reason` | When |
+|---|---|
+| `no_rep_timeout` | no completed rep for *End set after no rep for* seconds (default 10), counted from the set's first rep. The rest before a set never ends it. Walking out of view counts too. |
+| `participant_stopped` | the experimenter clicked **End set** (or pressed **F**): the participant said they're done, or can't keep good form. |
+| `workout_stopped` | **Stop Workout** was clicked mid-set. The partial set is still recorded. |
+
+With several sets, the next set starts counting straight away. Use the gap before its first rep as the
+rest. The status panel shows the best set so far and when the current set will time out. The video doesn't
+show a countdown, so the participant isn't racing a timer.
+
+In this mode, the coach uses four situations instead of *slowing down / struggling with the final reps /
+set complete*, because "almost there" makes no sense without a goal:
+
+| State | When | Line |
+|---|---|---|
+| `performing_well` | steady pace, no fatigue (once per set, same rule as fixed sets) | "Great pace! Keep pushing!" |
+| `push_on` | just after a rep, when reps are slowing or fatigue is building (at most once per rep, 6 s apart) | "Don't stop now. Keep it going!" |
+| `one_more` | close to failure: a pause of 40% of the timeout after the last rep (4 s by default), a rep stalling mid-way, or high fatigue on a slow rep (at most once per rep) | "Come on, one more rep!" |
+| `new_best` | the count passes the best earlier set of this workout (once per set) | "That's a new best! Keep going!" |
+| `failure_reached` | the set ended | "Great effort! You gave it everything." |
+
+Each state has two lines, played in turn. `performing_well`, `push_on` and `new_best` only play in the
+first moments after a rep (1.5 s with the default timeout), so they never hold back a "one more". Timed holds (plank, wall sit) always use a fixed number of holds.
+High knees and mountain climbers don't count reps (see below), so with them only **End set** ends a set.
 
 ## Voices
 
@@ -154,7 +189,7 @@ python -m http.server 8000    # then open http://localhost:8000/tests/test.html
 ```
 index.html, voice.html, emg.html   pages
 js/app.js           workout page: camera loop, status, encouragement playback, downloads
-js/workout.js       one session: start/stop, set completion, status, CSV rows
+js/workout.js       one session: start/stop, set completion and failure detection, status, CSV rows
 js/exercise.js      exercise state machine, rep counter, form score, overlays
 js/fatigue.js       movement fatigue detector
 js/facial.js        facial fatigue detector and face panel

@@ -112,8 +112,114 @@
                   encOk ? fired.map((e) => `${e.phrase_id}@${e.t}`).join(', ')
                         : `\n    got      ${JSON.stringify(fired)}\n    expected ${JSON.stringify(exp.encouragement)}`);
             const files = workout.files();
-            check(files.length === 2 && files[0].text.split('\r\n').length === exp.reps.length + 2,
-                  `${name}: rep CSV has a row per rep, encouragement CSV written`, files.map((f) => f.name).join(', '));
+            check(files.length === 3 && files[0].text.split('\r\n').length === exp.reps.length + 2
+                  && files[1].name.endsWith('_sets.csv') && files[1].text.split('\r\n').length === exp.sets_completed + 2,
+                  `${name}: rep CSV has a row per rep, set CSV a row per set, encouragement CSV written`, files.map((f) => f.name).join(', '));
+            const setRows = workout.session.setRows;
+            check(setRows.every((r) => r.end_reason === 'goal_reached' && r.reps_completed === fx.rep_goal && r.mode === 'fixed_reps'),
+                  `${name}: set rows say goal_reached at ${fx.rep_goal} reps`);
+        }
+
+        // ---------- repetitions until failure ----------
+        {
+            const fx = await fetch('fixtures/parity_hammer_curl.json').then((r) => r.json());
+            let now = 1000;
+            const clock = () => now;
+            const workout = new Workout({ definitions: defs, scriptLines: script.lines, clock });
+            const fired = [];
+            const log = workout.coach.onFire;
+            workout.coach.onFire = (e) => { log(e); fired.push(e); };
+            const res = workout.start({ exerciseType: 'hammer_curl', sets: 2, reps: 5, activeSide: fx.active_side,
+                                        recordCsv: true, prefix: 'T', untilFailure: true, failureTimeout: 10,
+                                        voice: { condition: 'ai', label: 'test', clips: {} } });
+            check(res.success && workout.repGoal === 0, 'failure: starts with no rep goal');
+            check(!workout.start({ exerciseType: 'plank', sets: 1, reps: 1, untilFailure: true, voice: {} }).success,
+                  'failure: refused for timed holds');
+            workout.start({ exerciseType: 'hammer_curl', sets: 2, reps: 5, activeSide: fx.active_side,
+                            recordCsv: true, prefix: 'T', untilFailure: true, failureTimeout: 10,
+                            voice: { condition: 'ai', label: 'test', clips: {} } });
+            // Replays the fixture's frames from time t0; stopAt: frame index to stop at
+            const replay = (t0, stopAt = fx.frames.length) => {
+                let nextPoll = t0 + 0.5, ended = null;
+                for (let f = 0; f < stopAt && !ended; f++) {
+                    now = t0 + f / fx.fps;
+                    const lms = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 1 }));
+                    fx.moving.forEach((i, k) => { lms[i] = { x: fx.frames[f][2 * k], y: fx.frames[f][2 * k + 1], visibility: 1 }; });
+                    const r = workout.processFrame(lms, fx.w, fx.h);
+                    ended = (r && r.setCompleted && r) || workout.tick();
+                    while (now >= nextPoll) { workout.status(); nextPoll += 0.5; }
+                }
+                return ended;
+            };
+            // Idles without a person in view until the set times out
+            const idle = (seconds) => {
+                const t0 = now;
+                let ended = null;
+                for (let t = 0; t <= seconds * 10 && !ended; t++) {
+                    now = t0 + t / 10;
+                    ended = workout.tick();
+                    if (t % 5 === 0) workout.status();
+                }
+                return ended;
+            };
+
+            // Set 1: half the fixture, then the experimenter clicks "End set"
+            const half = Math.floor(fx.frames.length / 2);
+            check(!replay(now, half), 'failure: a fixed rep count does not end the set');
+            const set1Reps = workout.engine.getCounter();
+            const e1 = workout.endSet();
+            check(e1 && e1.setCompleted === 1 && !e1.finished && e1.setReps === set1Reps && set1Reps > 0,
+                  'failure: End set ends set 1', `${set1Reps} reps`);
+            // The rest before set 2 never times out (timer starts at the first rep)
+            check(!idle(30), 'failure: no timeout before the first rep of a set');
+
+            // Set 2: the whole fixture, then no more reps: the timeout ends the set
+            check(!replay(now + 1), 'failure: set 2 keeps going through all the reps');
+            const set2Reps = workout.engine.getCounter();
+            const lastRep = workout.lastRepAt;
+            const e2 = idle(15);
+            check(e2 && e2.finished && e2.endReason === 'no_rep_timeout' && !workout.running,
+                  'failure: 10 s without a rep ends the last set and the workout');
+            check(e2 && Math.abs(now - lastRep - 10) < 0.11, 'failure: timeout is 10 s after the last rep', `${(now - lastRep).toFixed(2)} s`);
+
+            const states = fired.map((e) => e.state);
+            check(!states.some((s) => ['slowing_down', 'struggling_final', 'set_complete'].includes(s)),
+                  'failure: no fixed-rep lines', states.join(', '));
+            check(states.filter((s) => s === 'failure_reached').length === 2, 'failure: failure_reached at the end of each set');
+            const best = fired.filter((e) => e.state === 'new_best');
+            check(best.length === 1 && best[0].set_number === 2 && best[0].rep === set1Reps + 1,
+                  'failure: new_best once, on the rep after the best earlier set', JSON.stringify(best.map((e) => e.rep)));
+            const idleMore = fired.find((e) => e.state === 'one_more' && e.set_number === 2 && e.rep === set2Reps && e.reason.startsWith('no rep for'));
+            check(idleMore && Math.abs(idleMore.unix_ms / 1000 - lastRep - 4) < 0.6,
+                  'failure: "one more" after a 4 s pause (40% of the timeout)', idleMore ? idleMore.reason : 'none');
+            const perRep = {};
+            for (const e of fired.filter((x) => x.state === 'one_more')) perRep[`${e.set_number}/${e.rep}`] = (perRep[`${e.set_number}/${e.rep}`] || 0) + 1;
+            check(Object.values(perRep).every((n) => n === 1), 'failure: "one more" at most once per rep');
+
+            const rows = workout.session.setRows;
+            check(rows.length === 2 && rows[0].end_reason === 'participant_stopped' && rows[1].end_reason === 'no_rep_timeout'
+                  && rows[0].reps_completed === set1Reps && rows[1].reps_completed === set2Reps
+                  && rows[1].best_earlier_set === set1Reps && rows[0].mode === 'until_failure' && rows[0].rep_goal === '',
+                  'failure: set CSV rows (reps, end reason, best earlier set)', JSON.stringify(rows.map((r) => [r.reps_completed, r.end_reason])));
+            const enc = workout.session.encouragementRows;
+            check(enc.every((r) => r.reps_after !== '' && r.reps_after === rows[r.set - 1].reps_completed - r.rep),
+                  'failure: every line has reps_after (reps done after it)');
+            const files = workout.files();
+            check(files.length === 3 && files.map((f) => f.name).every((n) => n.startsWith('T_hammer_curl_')),
+                  'failure: rep, set and encouragement CSVs', files.map((f) => f.name).join(', '));
+            out.push(`      lines: ${fired.map((e) => `${e.phrase_id}(set ${e.set_number}, rep ${e.rep})`).join(', ')}`);
+        }
+
+        // ---------- Stop Workout mid-set records the partial set ----------
+        {
+            let now = 50;
+            const workout = new Workout({ definitions: defs, scriptLines: script.lines, clock: () => now });
+            workout.start({ exerciseType: 'squat', sets: 3, reps: 10, recordCsv: true, prefix: '', voice: {} });
+            now += 5;
+            workout.stop();
+            const r = workout.session.setRows;
+            check(r.length === 1 && r[0].end_reason === 'workout_stopped' && r[0].reps_completed === 0 && r[0].set_duration_sec === 5,
+                  'stop: partial set recorded as workout_stopped');
         }
 
         out.push('', failures ? `${failures} FAILED` : 'ALL PASSED');

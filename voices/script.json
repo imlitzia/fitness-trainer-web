@@ -12,6 +12,18 @@
     },
     "set_complete": {
       "description": "The set's rep goal was reached"
+    },
+    "push_on": {
+      "description": "Until-failure sets - reps slowing or fatigue building; urges them to keep going (replaces slowing_down)"
+    },
+    "one_more": {
+      "description": "Until-failure sets - close to failure (a rep stalling, a pause after the last rep, or high fatigue on a slow rep); at most once per rep"
+    },
+    "new_best": {
+      "description": "Until-failure sets - the rep count just passed the best earlier set of this workout (once per set)"
+    },
+    "failure_reached": {
+      "description": "Until-failure sets - the set ended at failure (no further rep, or the participant stopped)"
     }
   },
   "lines": [
@@ -56,6 +68,46 @@
       "id": "set_complete_2",
       "text": "Excellent work. That set is done!",
       "state": "set_complete"
+    },
+    {
+      "id": "push_on_1",
+      "text": "Don't stop now. Keep it going!",
+      "state": "push_on"
+    },
+    {
+      "id": "push_on_2",
+      "text": "You've got more in you. Keep going!",
+      "state": "push_on"
+    },
+    {
+      "id": "one_more_1",
+      "text": "Come on, one more rep!",
+      "state": "one_more"
+    },
+    {
+      "id": "one_more_2",
+      "text": "Push! You can do one more!",
+      "state": "one_more"
+    },
+    {
+      "id": "new_best_1",
+      "text": "That's a new best! Keep going!",
+      "state": "new_best"
+    },
+    {
+      "id": "new_best_2",
+      "text": "New record! Keep pushing!",
+      "state": "new_best"
+    },
+    {
+      "id": "failure_reached_1",
+      "text": "Great effort! You gave it everything.",
+      "state": "failure_reached"
+    },
+    {
+      "id": "failure_reached_2",
+      "text": "Well done. That was everything you had.",
+      "state": "failure_reached"
     }
   ]
 }
