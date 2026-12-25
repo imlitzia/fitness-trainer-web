@@ -5,7 +5,7 @@ for running the fatigue-aware encouragement experiment from a GitHub Pages link 
 server.
 
 Everything runs in the participant's browser tab: camera, pose tracking, rep counting, fatigue detection,
-the encouragement coach and the data logging. Nothing is uploaded. The CSV files download through Chrome
+the encouragement coach and the data logging. Nothing is uploaded. The video and CSV files download through Chrome
 at the end of each session.
 
 | Part | Local app (Python) | This site |
@@ -17,6 +17,7 @@ at the end of each session.
 | Encouragement coach | `exercises/encouragement.py` | `js/coach.js` |
 | Voice clips | generated with XTTS-v2 | the same clips, copied here (`voices/`) |
 | Data | CSVs written to a folder | CSVs downloaded by Chrome |
+| Session video | - | `js/recorder.js`: camera with pose overlay, EMG, readings and coach voice |
 | EMG (MyoWare, Web Serial) | Muscle tab | Muscle tab (same page) |
 
 The JavaScript is a line-by-line port. `tests/` checks it against the Python code on the same inputs
@@ -32,11 +33,12 @@ The JavaScript is a line-by-line port. `tests/` checks it against the Python cod
    The status line must say *all 16 lines ready*.
 4. Optional: connect the EMG sensor in the **Muscle (EMG)** tab and calibrate. Keep *Record EMG with
    workout* ticked.
-5. Click **Start Workout**. When the last set ends, or you click **Stop Workout**, the files download:
+5. Click **Start workout**. When the last set ends, or you click **Stop**, the files download:
 
    | File | Contents |
    |---|---|
    | `P07_human_bicep_curl_20261223_142501.csv` | one row per rep: timing, velocity, range of motion, side, shakiness, form score, angles |
+   | `..._video.mp4` | the session video (when **Session video** is on): camera with pose tracking, live EMG, set/reps/form/fatigue, the coach's voice, and the clock time to line it up with the CSVs. The face zoom is included while the face panel is shown. `.webm` in older Chrome versions |
    | `..._sets.csv` | one row per set: reps completed, why the set ended, set duration, time to the last rep, rep speed at the start and end, fatigue and form at the end, best earlier set, how many lines were played and how many reps followed the first "one more" |
    | `..._encouragement.csv` | every line the coach played: when, which state, why, condition, voice, audio file, set mode, and `reps_after` (reps the participant still did in that set after the line) |
    | `..._emg.csv` | the EMG recording, with the camera's reps marked (when EMG was recorded) |
@@ -48,6 +50,8 @@ During a session:
 
 - **Keep the tab visible.** Chrome pauses hidden or minimised tabs, which stops the tracking. Switching
   between the Workout and Muscle tabs on the page itself is fine.
+- **The session video shows the participant.** It stays on this computer, but it is identifiable data: get consent, and
+  store it as your ethics approval requires. Allow up to about 30 MB per minute. The microphone is not recorded.
 - The first visit downloads about 27 MB of tracking models. After that Chrome caches them.
 - Turn the laptop volume up: clips play through the browser.
 
@@ -63,7 +67,7 @@ A set ends in one of two ways. The set CSV's `end_reason` records which:
 |---|---|
 | `no_rep_timeout` | no completed rep for *End set after no rep for* seconds (default 10), counted from the set's first rep. The rest before a set never ends it. Walking out of view counts too. |
 | `participant_stopped` | the experimenter clicked **End set** (or pressed **F**): the participant said they're done, or can't keep good form. |
-| `workout_stopped` | **Stop Workout** was clicked mid-set. The partial set is still recorded. |
+| `workout_stopped` | **Stop** was clicked mid-set. The partial set is still recorded. |
 
 With several sets, the next set starts counting straight away. Use the gap before its first rep as the
 rest. The status panel shows the best set so far and when the current set will time out. The video doesn't
@@ -184,6 +188,7 @@ python -m http.server 8000    # then open http://localhost:8000/tests/test.html
 ```
 index.html, voice.html, emg.html   pages
 js/app.js           workout page: camera loop, status, encouragement playback, downloads
+js/recorder.js      session video (canvas + MediaRecorder)
 js/workout.js       one session: start/stop, set completion and failure detection, status, CSV rows
 js/exercise.js      exercise state machine, rep counter, form score, overlays
 js/fatigue.js       movement fatigue detector

@@ -31,9 +31,9 @@ export function toCsv(fields, rows) {
     return out.join('\r\n') + '\r\n';
 }
 
-/** Save a text file through the browser's downloads. */
+/** Save text (or a Blob, such as the session video) through the browser's downloads. */
 export function download(filename, text, type = 'text/csv') {
-    const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+    const url = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type: `${type};charset=utf-8` }));
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;

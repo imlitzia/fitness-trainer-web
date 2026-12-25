@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ctx = trace.getContext('2d');
         ctx.scale(dpr, dpr);
         const top = Math.max(100, ...values.filter((v) => v !== null)) * 1.1;
-        ctx.strokeStyle = '#3498db';
+        ctx.strokeStyle = '#5aa9ff';
         ctx.lineWidth = 2;
         ctx.beginPath();
         values.forEach((v, i) => {

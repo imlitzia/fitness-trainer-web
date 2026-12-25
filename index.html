@@ -9,19 +9,18 @@
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>🏋️ Fitness Trainer</h1>
-            <p>AI-powered exercise tracking and feedback, running entirely in your browser</p>
-            <nav class="nav-links">
-                <a href="voice.html" class="nav-link">🎙️ Voices</a>
-            </nav>
-            <p id="load-status" class="csv-path-hint" role="status"></p>
+        <header class="topbar">
+            <div class="brand">
+                <h1>Fitness Trainer</h1>
+                <p>Pose tracking and coaching in your browser. Nothing is uploaded.</p>
+            </div>
+            <div class="view-tabs" role="tablist">
+                <button id="tab-workout" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="view-workout">Workout</button>
+                <button id="tab-emg" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="view-emg">Muscle (EMG)</button>
+            </div>
+            <a href="voice.html" class="nav-link">Voices</a>
         </header>
-
-        <div class="view-tabs" role="tablist">
-            <button id="tab-workout" class="view-tab active" type="button" role="tab" aria-selected="true" aria-controls="view-workout">🏋️ Workout</button>
-            <button id="tab-emg" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="view-emg">💪 Muscle (EMG)</button>
-        </div>
+        <p id="load-status" class="load-status" role="status"></p>
 
         <!-- Both views stay loaded, so switching tabs never drops the camera or the EMG sensor -->
         <div id="view-emg" class="emg-view" role="tabpanel" aria-labelledby="tab-emg" hidden>
@@ -29,45 +28,69 @@
         </div>
 
         <div id="view-workout" class="main-content" role="tabpanel" aria-labelledby="tab-workout">
-            <div class="panel-toggle-bar">
-                <div class="input-group camera-select hidden" id="camera-select-group">
-                    <label for="camera-select">Camera:</label>
-                    <select id="camera-select"></select>
-                </div>
-                <button id="face-panel-toggle" class="btn toggle-btn" type="button" aria-pressed="false">
-                    🙂 Show Facial Fatigue Panel
-                </button>
-            </div>
+            <div class="stage">
             <div class="camera-panels">
                 <div class="video-container body-panel">
-                    <h3 class="panel-title">Body Tracking</h3>
+                    <h3 class="panel-title">Body tracking</h3>
+                    <div id="rec-badge" class="rec-badge hidden" aria-label="Recording video"><span class="rec-dot"></span>REC <span id="rec-time">00:00</span></div>
                     <div id="video-placeholder" class="video-placeholder">
                         <div class="placeholder-content">
-                            <div class="placeholder-icon">📹</div>
-                            <p>Full-body pose tracking</p>
-                            <button id="start-camera-btn" class="btn primary-btn">Start Cameras</button>
+                            <p>Stand where your whole body is in view</p>
+                            <button id="start-camera-btn" class="btn primary-btn">Start camera</button>
                         </div>
                     </div>
                     <video id="camera" playsinline muted hidden></video>
                     <canvas id="video-canvas" style="display: none;" aria-label="Camera with pose tracking"></canvas>
                     <div id="encouragement-banner" class="encouragement-banner hidden">
-                        <span class="encouragement-icon">🔥</span>
                         <span id="encouragement-text" class="encouragement-text"></span>
                     </div>
                 </div>
 
                 <div id="face-video-panel" class="video-container face-panel hidden">
-                    <h3 class="panel-title">Facial Fatigue</h3>
+                    <h3 class="panel-title">Facial fatigue</h3>
                     <div id="face-placeholder" class="video-placeholder">
                         <div class="placeholder-content">
-                            <div class="placeholder-icon">🙂</div>
-                            <p>Face track + zoom</p>
-                            <p class="placeholder-hint">Starts with body camera</p>
+                            <p>Zoomed face tracking</p>
+                            <p class="placeholder-hint">Starts with the body camera</p>
                         </div>
                     </div>
                     <canvas id="face-canvas" width="480" height="480" style="display: none;" aria-label="Zoomed face"></canvas>
                 </div>
             </div>
+
+            <div class="action-bar">
+                <button id="start-btn" class="btn primary-btn">Start workout</button>
+                <button id="stop-btn" class="btn stop-btn" disabled>Stop</button>
+                <button id="end-set-btn" class="btn end-set-btn hidden" type="button"
+                        title="Can't or won't do another rep. Keyboard shortcut: F">End set <kbd>F</kbd></button>
+                <span class="action-spacer"></span>
+                <div class="input-group camera-select hidden" id="camera-select-group">
+                    <label for="camera-select">Camera</label>
+                    <select id="camera-select"></select>
+                </div>
+                <button id="face-panel-toggle" class="btn quiet-btn" type="button" aria-pressed="false">Show face panel</button>
+            </div>
+
+                <section class="card workout-status" aria-label="Current status">
+                    <h2>Status <span id="current-exercise" class="current-exercise">Not started</span></h2>
+                    <div class="status-display">
+                        <div class="status-item is-main"><span class="status-label">Repetitions</span><span id="current-reps" class="status-value">0 / 0</span></div>
+                        <div class="status-item is-main"><span class="status-label">Set</span><span id="current-set" class="status-value">0 / 0</span></div>
+                        <div class="status-item hidden" id="best-reps-item"><span class="status-label">Best set</span><span id="best-reps" class="status-value">--</span></div>
+                        <div class="status-item hidden" id="failure-countdown-item"><span class="status-label">Set ends</span><span id="failure-countdown" class="status-value">--</span></div>
+                        <div class="status-item"><span class="status-label">Form score</span><span id="form-score" class="status-value form-score">--</span></div>
+                        <div class="status-item"><span class="status-label">Grade</span><span id="form-grade" class="status-value form-grade">--</span></div>
+                        <div class="status-item"><span class="status-label">Fatigue score</span><span id="fatigue-score" class="status-value fatigue-score">--</span></div>
+                        <div class="status-item"><span class="status-label">Fatigue level</span><span id="fatigue-level" class="status-value fatigue-level">--</span></div>
+                    </div>
+                    <div id="fatigue-signals" class="fatigue-signals hidden">
+                        <div class="fatigue-signal"><span>Rep velocity</span><span id="sig-velocity">--</span></div>
+                        <div class="fatigue-signal"><span>ROM</span><span id="sig-rom">--</span></div>
+                        <div class="fatigue-signal"><span>Shakiness</span><span id="sig-shakiness">--</span></div>
+                        <div class="fatigue-signal"><span>Rep pause</span><span id="sig-pause">--</span></div>
+                    </div>
+                    <div id="fatigue-messages" class="fatigue-messages hidden"></div>
+                </section>
 
             <section class="emg-strip" aria-label="Live muscle activity">
                 <div class="emg-reading">
@@ -77,127 +100,17 @@
                 </div>
                 <canvas id="emg-trace" class="emg-trace" aria-hidden="true"></canvas>
                 <div class="emg-options">
-                    <label><input type="checkbox" id="emg-auto-record"> Record EMG with workout</label>
-                    <button id="emg-open" class="btn primary-btn" type="button">Set up sensor</button>
+                    <button id="emg-open" class="btn quiet-btn" type="button">Set up sensor</button>
                 </div>
                 <p id="emg-saved" class="csv-path-hint" role="status"></p>
             </section>
 
-            <div class="controls">
-                <div class="exercise-selection">
-                    <h2>Select Exercise <span id="exercise-count" class="exercise-count"></span></h2>
-                    <div class="category-tabs">
-                        <button class="category-tab active" data-category="all">All</button>
-                        <button class="category-tab" data-category="upper">Upper Body</button>
-                        <button class="category-tab" data-category="lower">Lower Body</button>
-                        <button class="category-tab" data-category="cardio">Cardio</button>
-                    </div>
-                    <div class="exercise-options" id="exercise-grid">
-                        <div class="loading">Loading exercises...</div>
-                    </div>
-                    <div id="exercise-info" class="exercise-info hidden">
-                        <div class="info-header">
-                            <span id="info-name" class="info-name"></span>
-                            <span id="info-type" class="info-type"></span>
-                        </div>
-                        <p id="info-description" class="info-description"></p>
-                        <div id="info-note" class="info-note"></div>
-                    </div>
-                </div>
-
-                <div class="exercise-config">
-                    <h2>Configure Workout</h2>
-                    <div class="input-group">
-                        <label for="set-mode">Set goal:</label>
-                        <select id="set-mode">
-                            <option value="fixed">Fixed number of repetitions</option>
-                            <option value="failure">Repetitions until failure</option>
-                        </select>
-                        <p id="set-mode-hint" class="csv-path-hint"></p>
-                    </div>
-                    <div class="config-inputs">
-                        <div class="input-group">
-                            <label for="sets">Sets:</label>
-                            <input type="number" id="sets" min="1" max="10" value="3">
-                        </div>
-                        <div class="input-group" id="reps-group">
-                            <label for="reps">Repetitions:</label>
-                            <input type="number" id="reps" min="1" max="30" value="10">
-                        </div>
-                        <div class="input-group hidden" id="failure-timeout-group">
-                            <label for="failure-timeout">End set after no rep for (s):</label>
-                            <input type="number" id="failure-timeout" min="4" max="60" value="10">
-                        </div>
-                    </div>
-                    <div class="input-group hidden" id="arm-select-group">
-                        <label for="arm-select">Track which arm:</label>
-                        <select id="arm-select">
-                            <option value="both">Both arms</option>
-                            <option value="left">Left arm only</option>
-                            <option value="right">Right arm only</option>
-                        </select>
-                        <p class="csv-path-hint">One arm at a time avoids the resting arm being mistaken for a rep.</p>
-                    </div>
-                    <button id="record-toggle" class="btn toggle-btn is-on" type="button" aria-pressed="true">
-                        💾 Record Workout Data (CSV): <span id="record-toggle-state">ON</span>
-                    </button>
-                    <div class="input-group" id="csv-prefix-group">
-                        <label for="csv-prefix">File name prefix (e.g. participant ID):</label>
-                        <input type="text" id="csv-prefix" placeholder="e.g. P01_human" autocomplete="off" spellcheck="false">
-                        <p id="csv-path-hint" class="csv-path-hint" role="status"></p>
-                    </div>
-                    <button id="redownload-btn" class="btn secondary-btn hidden" type="button">⬇ Download last session's files again</button>
-                    <button id="encouragement-toggle" class="btn toggle-btn is-on" type="button" aria-pressed="true">
-                        🔊 Fatigue-aware Encouragement: <span id="encouragement-toggle-state">ON</span>
-                    </button>
-                    <div class="input-group voice-condition" role="radiogroup" aria-labelledby="voice-condition-label">
-                        <span id="voice-condition-label" class="voice-condition-label">Voice condition:</span>
-                        <label class="condition-option"><input type="radio" name="voice-condition" value="human"> 🧑 Human voice (cloned)</label>
-                        <label class="condition-option"><input type="radio" name="voice-condition" value="ai"> 🤖 AI voice</label>
-                        <div id="human-voice-group" class="human-voice-group hidden">
-                            <label for="human-voice-select">Recorded voice:</label>
-                            <select id="human-voice-select"></select>
-                        </div>
-                        <p id="voice-condition-status" class="csv-path-hint" role="status"></p>
-                        <a href="voice.html" class="voice-setup-link">🎙️ Voices: listen to the clips / how to add a voice</a>
-                    </div>
-                </div>
-
-                <div class="action-buttons">
-                    <button id="start-btn" class="btn primary-btn">Start Workout</button>
-                    <button id="stop-btn" class="btn secondary-btn" disabled>Stop Workout</button>
-                </div>
-                <button id="end-set-btn" class="btn end-set-btn hidden" type="button"
-                        title="Keyboard shortcut: F">✋ End set: can't / won't do another rep (F)</button>
-
-                <div class="workout-status">
-                    <h2>Current Status</h2>
+                <div id="facial-status-panel" class="card facial-status hidden">
+                    <h2>Facial fatigue</h2>
                     <div class="status-display">
-                        <div class="status-item"><span class="status-label">Exercise:</span><span id="current-exercise" class="status-value">None</span></div>
-                        <div class="status-item"><span class="status-label">Set:</span><span id="current-set" class="status-value">0 / 0</span></div>
-                        <div class="status-item"><span class="status-label">Repetitions:</span><span id="current-reps" class="status-value">0 / 0</span></div>
-                        <div class="status-item hidden" id="best-reps-item"><span class="status-label">Best set:</span><span id="best-reps" class="status-value">--</span></div>
-                        <div class="status-item hidden" id="failure-countdown-item"><span class="status-label">Set ends:</span><span id="failure-countdown" class="status-value">--</span></div>
-                        <div class="status-item"><span class="status-label">Form Score:</span><span id="form-score" class="status-value form-score">--</span></div>
-                        <div class="status-item"><span class="status-label">Grade:</span><span id="form-grade" class="status-value form-grade">--</span></div>
-                        <div class="status-item"><span class="status-label">Fatigue:</span><span id="fatigue-score" class="status-value fatigue-score">--</span></div>
-                        <div class="status-item"><span class="status-label">Fatigue Level:</span><span id="fatigue-level" class="status-value fatigue-level">--</span></div>
-                    </div>
-                    <div id="fatigue-signals" class="fatigue-signals hidden">
-                        <div class="fatigue-signal"><span>Rep velocity</span><span id="sig-velocity">--</span></div>
-                        <div class="fatigue-signal"><span>ROM</span><span id="sig-rom">--</span></div>
-                        <div class="fatigue-signal"><span>Shakiness</span><span id="sig-shakiness">--</span></div>
-                        <div class="fatigue-signal"><span>Rep pause</span><span id="sig-pause">--</span></div>
-                    </div>
-                    <div id="fatigue-messages" class="fatigue-messages hidden"></div>
-                </div>
-
-                <div id="facial-status-panel" class="workout-status facial-status hidden">
-                    <h2>Facial Fatigue</h2>
-                    <div class="status-display">
-                        <div class="status-item"><span class="status-label">Face Score:</span><span id="facial-fatigue-score" class="status-value facial-fatigue-score">--</span></div>
-                        <div class="status-item"><span class="status-label">Face Level:</span><span id="facial-fatigue-level" class="status-value facial-fatigue-level">--</span></div>
-                        <div class="status-item"><span class="status-label">Tracking:</span><span id="face-tracking" class="status-value">--</span></div>
+                        <div class="status-item"><span class="status-label">Face score</span><span id="facial-fatigue-score" class="status-value facial-fatigue-score">--</span></div>
+                        <div class="status-item"><span class="status-label">Face level</span><span id="facial-fatigue-level" class="status-value facial-fatigue-level">--</span></div>
+                        <div class="status-item"><span class="status-label">Tracking</span><span id="face-tracking" class="status-value">--</span></div>
                     </div>
                     <div id="facial-signals" class="fatigue-signals hidden">
                         <div class="fatigue-signal"><span>Eyes (EAR)</span><span id="sig-ear">--</span></div>
@@ -206,6 +119,103 @@
                         <div class="fatigue-signal"><span>Head stability</span><span id="sig-head">--</span></div>
                     </div>
                     <div id="facial-messages" class="fatigue-messages hidden"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="card exercise-selection">
+                    <h2>Exercise <span id="exercise-count" class="exercise-count"></span></h2>
+                    <div class="category-tabs">
+                        <button class="category-tab active" data-category="all">All</button>
+                        <button class="category-tab" data-category="upper">Upper body</button>
+                        <button class="category-tab" data-category="lower">Lower body</button>
+                        <button class="category-tab" data-category="cardio">Cardio</button>
+                    </div>
+                    <div class="exercise-options" id="exercise-grid">
+                        <div class="loading">Loading exercises...</div>
+                    </div>
+                    <div id="exercise-info" class="exercise-info hidden">
+                        <div class="info-header">
+                            <span id="info-name" class="info-name"></span>
+                            <span id="info-type" class="exercise-type"></span>
+                        </div>
+                        <p id="info-description" class="info-description"></p>
+                        <div id="info-note" class="info-note"></div>
+                    </div>
+                </div>
+
+                <div class="card exercise-config">
+                    <h2>Sets</h2>
+                    <div class="input-group">
+                        <label for="set-mode">Set goal</label>
+                        <select id="set-mode">
+                            <option value="fixed">Fixed number of repetitions</option>
+                            <option value="failure">Repetitions until failure</option>
+                        </select>
+                        <p id="set-mode-hint" class="csv-path-hint"></p>
+                    </div>
+                    <div class="config-inputs">
+                        <div class="input-group">
+                            <label for="sets">Sets</label>
+                            <input type="number" id="sets" min="1" max="10" value="3">
+                        </div>
+                        <div class="input-group" id="reps-group">
+                            <label for="reps">Repetitions</label>
+                            <input type="number" id="reps" min="1" max="30" value="10">
+                        </div>
+                        <div class="input-group hidden" id="failure-timeout-group">
+                            <label for="failure-timeout">End set after no rep for (s)</label>
+                            <input type="number" id="failure-timeout" min="4" max="60" value="10">
+                        </div>
+                    </div>
+                    <div class="input-group hidden" id="arm-select-group">
+                        <label for="arm-select">Track which arm</label>
+                        <select id="arm-select">
+                            <option value="both">Both arms</option>
+                            <option value="left">Left arm only</option>
+                            <option value="right">Right arm only</option>
+                        </select>
+                        <p class="csv-path-hint">One arm at a time avoids the resting arm being mistaken for a rep.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Recording</h2>
+                    <button id="video-toggle" class="switch-row is-on" type="button" aria-pressed="true">
+                        <span class="switch-text"><span class="switch-label">Session video</span><span class="switch-desc">Camera with pose tracking, EMG, readings and coach voice</span></span>
+                        <span id="video-toggle-state" class="switch-state">ON</span><span class="switch" aria-hidden="true"></span>
+                    </button>
+                    <p id="video-hint" class="csv-path-hint" role="status"></p>
+                    <button id="record-toggle" class="switch-row is-on" type="button" aria-pressed="true">
+                        <span class="switch-text"><span class="switch-label">Workout data (CSV)</span><span class="switch-desc">One row per rep, plus sets and coach lines</span></span>
+                        <span id="record-toggle-state" class="switch-state">ON</span><span class="switch" aria-hidden="true"></span>
+                    </button>
+                    <p id="csv-path-hint" class="csv-path-hint" role="status"></p>
+                    <label class="check-row"><input type="checkbox" id="emg-auto-record"> Record EMG with the workout (sensor connected, CSV on)</label>
+                    <div class="input-group" id="csv-prefix-group">
+                        <label for="csv-prefix">File name prefix (participant ID)</label>
+                        <input type="text" id="csv-prefix" placeholder="e.g. P01_human" autocomplete="off" spellcheck="false">
+                    </div>
+                    <button id="redownload-btn" class="btn quiet-btn hidden" type="button">Download last session's files again</button>
+                </div>
+
+                <div class="card">
+                    <h2>Coach</h2>
+                    <button id="encouragement-toggle" class="switch-row is-on" type="button" aria-pressed="true">
+                        <span class="switch-text"><span class="switch-label">Encouragement</span><span class="switch-desc">Speaks up when the reps show fatigue</span></span>
+                        <span id="encouragement-toggle-state" class="switch-state">ON</span><span class="switch" aria-hidden="true"></span>
+                    </button>
+                    <div class="input-group voice-condition" role="radiogroup" aria-labelledby="voice-condition-label">
+                        <span id="voice-condition-label" class="voice-condition-label">Voice condition</span>
+                        <label class="condition-option"><input type="radio" name="voice-condition" value="human"> Human (cloned)</label>
+                        <label class="condition-option"><input type="radio" name="voice-condition" value="ai"> AI</label>
+                        <div id="human-voice-group" class="human-voice-group hidden">
+                            <label for="human-voice-select">Recorded voice</label>
+                            <select id="human-voice-select"></select>
+                        </div>
+                        <p id="voice-condition-status" class="csv-path-hint" role="status"></p>
+                        <a href="voice.html" class="voice-setup-link">Listen to the clips, or add a voice</a>
+                    </div>
                 </div>
             </div>
         </div>

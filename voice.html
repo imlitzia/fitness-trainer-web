@@ -10,12 +10,12 @@
 </head>
 <body>
     <div class="container voice-page">
-        <header>
-            <h1>🎙️ Voices</h1>
-            <p>The two voice conditions for fatigue-aware encouragement</p>
-            <nav class="nav-links">
-                <a href="./" class="nav-link">🏋️ Workout</a>
-            </nav>
+        <header class="topbar">
+            <div class="brand">
+                <h1>Voices</h1>
+                <p>The two voice conditions for fatigue-aware encouragement</p>
+            </div>
+            <a href="./" class="nav-link">Back to workout</a>
         </header>
 
         <div id="load-error" class="voice-alert" hidden></div>
@@ -28,13 +28,13 @@
             <div class="condition-cards" role="radiogroup" aria-label="Voice condition">
                 <label class="condition-card">
                     <input type="radio" name="condition" value="human">
-                    <span class="condition-title">🧑 Human voice</span>
+                    <span class="condition-title">Human voice</span>
                     <span class="condition-desc">Cloned from a recording of someone the participant knows</span>
                     <span class="condition-state" data-for="human"></span>
                 </label>
                 <label class="condition-card">
                     <input type="radio" name="condition" value="ai">
-                    <span class="condition-title">🤖 AI voice</span>
+                    <span class="condition-title">AI voice</span>
                     <span class="condition-desc">A synthetic speaker from the same voice engine</span>
                     <span class="condition-state" data-for="ai"></span>
                 </label>

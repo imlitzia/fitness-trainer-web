@@ -31,7 +31,7 @@ function render() {
         el.textContent = msg;
         el.className = `condition-state ${cls}`;
     }
-    $('human-col').textContent = human ? `Human (${human.label})` : 'Human';
+    $('human-col').textContent = human ? human.label : 'Human';
     $('ai-col').textContent = catalog.voices.ai ? `AI (${catalog.voices.ai.label})` : 'AI';
 
     body.innerHTML = '';

@@ -1,6 +1,6 @@
 // Workout page. Everything runs in this browser tab: camera, pose tracking,
 // rep counting, fatigue detection, the encouragement coach and data logging.
-// Nothing is uploaded anywhere; the CSV files download at the end of a session.
+// Nothing is uploaded anywhere; the video and CSV files download at the end of a session.
 
 import { createTrackers, openCamera, closeCamera } from './pose.js';
 import { FaceTracker } from './facial.js';
@@ -8,6 +8,7 @@ import { Workout } from './workout.js';
 import { text } from './exercise.js';
 import { loadCatalog, getSettings, setSettings, resolveVoice, preloadClips } from './voice.js';
 import { downloadAll, download } from './csv.js';
+import { SessionRecorder, clock } from './recorder.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -59,6 +60,12 @@ const humanVoiceSelect = $('human-voice-select');
 const conditionStatus = $('voice-condition-status');
 const recordToggle = $('record-toggle');
 const recordToggleState = $('record-toggle-state');
+const videoToggle = $('video-toggle');
+const videoToggleState = $('video-toggle-state');
+const videoHint = $('video-hint');
+const recBadge = $('rec-badge');
+const recTime = $('rec-time');
+const emgFrame = $('emg-frame');
 const csvPrefixGroup = $('csv-prefix-group');
 const csvPrefixInput = $('csv-prefix');
 const csvPathHint = $('csv-path-hint');
@@ -101,10 +108,13 @@ let lastEncouragementTriggerId = 0;
 let encouragementHideTimeout = null;
 let encouragementEnabled = localStorage.getItem('encouragementEnabled') !== 'false'; // default ON
 let csvRecordEnabled = localStorage.getItem('csvRecordEnabled') !== 'false'; // default ON
+let videoEnabled = localStorage.getItem('videoRecordEnabled') !== 'false'; // default ON
 let clipUrls = {};        // phrase_id -> object URL of the preloaded clip
 let lastFiles = [];       // last session's files, for "download again"
 let overlayMessage = null; // {text, until, color}
 let lastResult = null;
+let lastStatus = {};      // latest workout.status(), for the session video
+let videoTail = null;     // timer: the video runs on briefly after the last set
 const encouragementAudio = new Audio();
 const fps = { frames: 0, since: performance.now(), value: 0 };
 
@@ -115,7 +125,11 @@ function setCsvRecordEnabled(enabled) {
     recordToggle.classList.toggle('is-on', enabled);
     recordToggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     recordToggleState.textContent = enabled ? 'ON' : 'OFF';
-    csvPrefixGroup.classList.toggle('disabled', !enabled);
+    updatePrefixGroup();
+}
+// The prefix names the CSV files and the video
+function updatePrefixGroup() {
+    csvPrefixGroup.classList.toggle('disabled', !csvRecordEnabled && !videoEnabled);
 }
 recordToggle.addEventListener('click', () => setCsvRecordEnabled(!csvRecordEnabled));
 setCsvRecordEnabled(csvRecordEnabled);
@@ -129,6 +143,99 @@ function showCsvHint(message, active = true) {
 }
 
 redownloadBtn.addEventListener('click', () => downloadAll(lastFiles));
+
+// ==================== Session video ====================
+const VIDEO_TAIL_MS = 4000; // keeps the "workout complete" message and the coach's last line
+
+function showVideoHint(message, isError = false) {
+    videoHint.textContent = message;
+    videoHint.classList.toggle('active', Boolean(message) && !isError);
+    videoHint.classList.toggle('error-text', isError);
+}
+
+const recorder = new SessionRecorder({
+    onSaved: ({ name, blob }) => {
+        recBadge.classList.add('hidden');
+        addSessionFile(name, blob);
+        showVideoHint(`Video downloaded: ${name} (${(blob.size / 1e6).toFixed(1)} MB)`);
+    },
+    onError: (e) => {
+        console.error('Session video:', e);
+        recBadge.classList.add('hidden');
+        showVideoHint(`Video problem: ${e.message}. The workout itself is not affected.`, true);
+    },
+});
+
+function setVideoEnabled(enabled) {
+    videoEnabled = enabled && SessionRecorder.supported();
+    videoToggle.classList.toggle('is-on', videoEnabled);
+    videoToggle.setAttribute('aria-pressed', videoEnabled ? 'true' : 'false');
+    videoToggleState.textContent = videoEnabled ? 'ON' : 'OFF';
+    updatePrefixGroup();
+}
+videoToggle.addEventListener('click', () => {
+    setVideoEnabled(!videoEnabled);
+    localStorage.setItem('videoRecordEnabled', videoEnabled ? 'true' : 'false');
+});
+setVideoEnabled(videoEnabled);
+if (!SessionRecorder.supported()) {
+    videoToggle.disabled = true;
+    showVideoHint('This browser cannot record video. Use desktop Chrome.', true);
+}
+
+function startVideo(base) {
+    try {
+        recorder.start(base);
+        recTime.textContent = '00:00';
+        recBadge.classList.remove('hidden');
+        showVideoHint('Recording video. It downloads when the workout ends.');
+    } catch (e) {
+        recorder.onError(e);
+    }
+}
+
+function drawVideoFrame() {
+    if (!recorder.active) return;
+    try {
+        recorder.draw(videoView());
+        recTime.textContent = clock(recorder.seconds);
+    } catch (e) {
+        console.error('Session video frame:', e);
+    }
+}
+
+/** What the video shows next to the camera. After the last set it keeps the final numbers. */
+function videoView() {
+    const s = lastStatus, running = workout.running;
+    const reps = running ? workout.engine.getCounter() : workout.session.repEvents.at(-1)?.rep ?? 0;
+    const set = running ? workout.setsCompleted + 1 : workout.setsCompleted;
+    const signals = s.fatigue_signals || {};
+    const emg = emgFrame.contentWindow && emgFrame.contentWindow.EMG;
+    const e = emg ? emg.state() : { connected: false };
+    const live = e.connected && e.live;
+    return {
+        camera: canvas,
+        face: facePanelVisible ? faceCanvas : null,
+        title: s.exercise_name && s.exercise_name !== 'N/A' ? s.exercise_name : currentExercise.textContent,
+        rows: [
+            ['Set', `${set} / ${workout.setsGoal}`],
+            ['Reps', workout.untilFailure ? `${reps} (until failure)` : `${reps} / ${workout.repGoal}`],
+            ['Form', s.form_score === undefined ? '--' : `${Math.round(s.avg_form_score || s.form_score)} (${s.form_grade || 'A'})`],
+            ['Fatigue score', s.fatigue_score === undefined ? '--' : `${s.fatigue_score}%`],
+            ['Fatigue level', (s.fatigue_level || '--').replace(/_/g, ' ')],
+            ['Rep velocity', signals.velocity ? `${Math.round(signals.velocity.current_deg_per_sec)} deg/s` : '--'],
+            ['Range of motion', signals.rom ? `${Math.round(signals.rom.current_deg)} deg` : '--'],
+        ],
+        line: encouragementBanner.classList.contains('hidden') ? null : encouragementText.textContent,
+        emg: {
+            value: !live ? '--' : e.pct !== null ? `${Math.max(0, Math.round(e.pct))}% MVC` : String(Math.round(e.env)),
+            state: !e.connected ? 'Sensor not connected' : !e.live ? 'No signal'
+                : (e.sim ? 'Simulated, ' : '') + (!e.calibrated ? 'not calibrated' : e.active ? 'contracting' : 'relaxed'),
+            active: Boolean(live && e.active),
+            trace: live ? emg.recent(8000, 400) : null,
+        },
+    };
+}
 
 // ==================== Set goal: fixed reps / until failure ====================
 setModeSelect.value = localStorage.getItem('setMode') === 'failure' ? 'failure' : 'fixed';
@@ -247,7 +354,7 @@ async function startCamera(deviceId) {
     } catch (e) {
         console.error(e);
         const msg = e.name === 'NotAllowedError'
-            ? 'Camera permission was denied. Allow the camera in the address bar, then click Start Cameras.'
+            ? 'Camera permission was denied. Allow the camera in the address bar, then click Start camera.'
             : e.name === 'NotReadableError'
                 ? 'The webcam is in use. Close Zoom/Teams/Camera app and try again.'
                 : `Could not start the camera: ${e.message}`;
@@ -255,7 +362,7 @@ async function startCamera(deviceId) {
         return false;
     } finally {
         startCameraBtn.disabled = false;
-        startCameraBtn.textContent = 'Start Cameras';
+        startCameraBtn.textContent = 'Start camera';
     }
 }
 
@@ -318,7 +425,7 @@ function frameLoop() {
         engine.drawStatus(g, workout.repGoal, workout.setsGoal, workout.setsCompleted);
         engine.drawFormScore(g, w);
         engine.drawFatigue(g, h);
-    } else {
+    } else if (!recorder.active) { // not over the end of a session video
         g.textAlign = 'center';
         text(g, 'Select an exercise to begin', w / 2, h / 2, { size: 28, shadow: true });
         text(g, `Available: ${Object.keys(definitions).length} exercises`, w / 2, h / 2 + 40, { size: 20, color: '#c8c8c8', shadow: true });
@@ -338,6 +445,7 @@ function frameLoop() {
     const now = performance.now();
     if (now - fps.since >= 1000) { fps.value = fps.frames * 1000 / (now - fps.since); fps.frames = 0; fps.since = now; }
     text(g, `FPS: ${fps.value.toFixed(1)}`, w - 110, h - 16, { size: 18, color: 'rgb(0,255,0)', shadow: true });
+    drawVideoFrame();
 }
 
 // ==================== Exercises ====================
@@ -347,33 +455,33 @@ const exerciseCategories = {
     cardio: ['mountain_climber', 'high_knees', 'jumping_jack', 'plank'],
 };
 const exerciseTypeInfo = {
-    bilateral: { label: '↔️ Bilateral', color: '#9b59b6',
-        note: '💡 This exercise alternates between left and right sides. Each side counts separately (e.g., left curl = 1, right curl = 2).' },
-    duration: { label: '⏱️ Duration', color: '#e67e22',
-        note: '💡 This is a timed hold exercise. The counter shows completed holds.' },
-    standard: { label: '🔄 Standard', color: '#3498db',
-        note: '💡 Standard repetition exercise. Each complete movement cycle counts as 1 rep.' },
+    bilateral: { label: 'Bilateral',
+        note: 'This exercise alternates between left and right sides. Each side counts separately (e.g., left curl = 1, right curl = 2).' },
+    duration: { label: 'Timed hold',
+        note: 'This is a timed hold exercise. The counter shows completed holds.' },
+    standard: { label: 'Standard',
+        note: 'Standard repetition exercise. Each complete movement cycle counts as 1 rep.' },
 };
 const exerciseDetails = {
-    squat: { name: 'Squat', desc: 'Lower body compound movement targeting quads and glutes', icon: '🦵' },
-    push_up: { name: 'Push Up', desc: 'Upper body pushing exercise for chest and triceps', icon: '💪' },
-    hammer_curl: { name: 'Hammer Curl', desc: 'Bicep curl with neutral grip, alternating arms', icon: '💪' },
-    bicep_curl: { name: 'Bicep Curl', desc: 'Classic bicep exercise alternating between arms', icon: '💪' },
-    preacher_curl: { name: 'Preacher Curl', desc: 'Strict bicep curl on a preacher bench', icon: '💪' },
-    tricep_dip: { name: 'Tricep Dip', desc: 'Chair/bench dips for tricep strength', icon: '💪' },
-    shoulder_press: { name: 'Shoulder Press', desc: 'Overhead pressing for shoulder development', icon: '💪' },
-    lateral_raise: { name: 'Lateral Raise', desc: 'Side raises for shoulder width', icon: '💪' },
-    lunge: { name: 'Lunge', desc: 'Forward lunge alternating between legs', icon: '🦵' },
-    side_lunge: { name: 'Side Lunge', desc: 'Lateral lunge for inner thigh and glutes', icon: '🦵' },
-    deadlift: { name: 'Deadlift', desc: 'Hip hinge movement for hamstrings and back', icon: '🦵' },
-    glute_bridge: { name: 'Glute Bridge', desc: 'Hip bridge for glute activation', icon: '🦵' },
-    calf_raise: { name: 'Calf Raise', desc: 'Standing raises for calf muscles', icon: '🦵' },
-    wall_sit: { name: 'Wall Sit', desc: 'Isometric hold against wall for quad endurance', icon: '🦵' },
-    leg_raise: { name: 'Leg Raise', desc: 'Lying leg raises for lower abs', icon: '🔥' },
-    plank: { name: 'Plank', desc: 'Core stabilization hold exercise', icon: '🧘' },
-    mountain_climber: { name: 'Mountain Climber', desc: 'Dynamic cardio with alternating knee drives', icon: '🔥' },
-    high_knees: { name: 'High Knees', desc: 'Running in place with high knee lifts', icon: '🔥' },
-    jumping_jack: { name: 'Jumping Jack', desc: 'Classic full body cardio movement', icon: '🔥' },
+    squat: { name: 'Squat', desc: 'Lower body compound movement targeting quads and glutes' },
+    push_up: { name: 'Push Up', desc: 'Upper body pushing exercise for chest and triceps' },
+    hammer_curl: { name: 'Hammer Curl', desc: 'Bicep curl with neutral grip, alternating arms' },
+    bicep_curl: { name: 'Bicep Curl', desc: 'Classic bicep exercise alternating between arms' },
+    preacher_curl: { name: 'Preacher Curl', desc: 'Strict bicep curl on a preacher bench' },
+    tricep_dip: { name: 'Tricep Dip', desc: 'Chair/bench dips for tricep strength' },
+    shoulder_press: { name: 'Shoulder Press', desc: 'Overhead pressing for shoulder development' },
+    lateral_raise: { name: 'Lateral Raise', desc: 'Side raises for shoulder width' },
+    lunge: { name: 'Lunge', desc: 'Forward lunge alternating between legs' },
+    side_lunge: { name: 'Side Lunge', desc: 'Lateral lunge for inner thigh and glutes' },
+    deadlift: { name: 'Deadlift', desc: 'Hip hinge movement for hamstrings and back' },
+    glute_bridge: { name: 'Glute Bridge', desc: 'Hip bridge for glute activation' },
+    calf_raise: { name: 'Calf Raise', desc: 'Standing raises for calf muscles' },
+    wall_sit: { name: 'Wall Sit', desc: 'Isometric hold against wall for quad endurance' },
+    leg_raise: { name: 'Leg Raise', desc: 'Lying leg raises for lower abs' },
+    plank: { name: 'Plank', desc: 'Core stabilization hold exercise' },
+    mountain_climber: { name: 'Mountain Climber', desc: 'Dynamic cardio with alternating knee drives' },
+    high_knees: { name: 'High Knees', desc: 'Running in place with high knee lifts' },
+    jumping_jack: { name: 'Jumping Jack', desc: 'Classic full body cardio movement' },
 };
 const typeOf = (info) => (info.type === 'duration' ? 'duration' : info.bilateral ? 'bilateral' : 'standard');
 
@@ -382,14 +490,16 @@ function renderExercises() {
     exerciseGrid.innerHTML = '';
     names.filter((n) => currentCategory === 'all' || exerciseCategories[currentCategory]?.includes(n)).forEach((name) => {
         const info = definitions[name].info;
-        const details = exerciseDetails[name] || { name: info.name, desc: info.description, icon: '🏋️' };
-        const typeInfo = exerciseTypeInfo[typeOf(info)];
-        const div = document.createElement('div');
+        const details = exerciseDetails[name] || { name: info.name };
+        const type = typeOf(info);
+        const div = document.createElement('button');
+        div.type = 'button';
         div.className = 'exercise-option' + (name === selectedExercise ? ' selected' : '');
         div.dataset.exercise = name;
-        div.innerHTML = `<div class="exercise-icon">${details.icon}</div><h3></h3>
-            <span class="exercise-type-badge" style="background-color: ${typeInfo.color}">${typeInfo.label}</span>`;
-        div.querySelector('h3').textContent = details.name;
+        div.setAttribute('aria-pressed', String(name === selectedExercise));
+        div.innerHTML = `<span class="exercise-name"></span>
+            <span class="exercise-type type-${type}">${exerciseTypeInfo[type].label}</span>`;
+        div.querySelector('.exercise-name').textContent = details.name;
         div.addEventListener('click', () => selectExercise(name));
         exerciseGrid.appendChild(div);
     });
@@ -399,12 +509,15 @@ function selectExercise(name) {
     if (workoutRunning) return;
     const info = definitions[name].info;
     selectedExercise = name;
-    document.querySelectorAll('.exercise-option').forEach((o) => o.classList.toggle('selected', o.dataset.exercise === name));
+    document.querySelectorAll('.exercise-option').forEach((o) => {
+        o.classList.toggle('selected', o.dataset.exercise === name);
+        o.setAttribute('aria-pressed', String(o.dataset.exercise === name));
+    });
     const details = exerciseDetails[name] || { name: info.name, desc: info.description };
     const typeInfo = exerciseTypeInfo[typeOf(info)];
     infoName.textContent = details.name;
     infoType.textContent = typeInfo.label;
-    infoType.style.backgroundColor = typeInfo.color;
+    infoType.className = `exercise-type type-${typeOf(info)}`;
     infoDescription.textContent = details.desc;
     infoNote.textContent = typeInfo.note;
     exerciseInfo.classList.remove('hidden');
@@ -446,6 +559,10 @@ startBtn.addEventListener('click', async () => {
         clipUrls = await preloadClips(voice);
         voice.clips = Object.fromEntries(Object.entries(voice.clips).filter(([id]) => clipUrls[id]));
 
+        clearTimeout(videoTail);
+        await recorder.stop(); // the previous video may still be running its last seconds
+        if (videoEnabled) await recorder.prepare();
+
         const activeSide = armSelectGroup.classList.contains('hidden') ? 'both' : armSelect.value;
         faceTracker.reset();
         const res = workout.start({ exerciseType: selectedExercise, sets, reps, activeSide,
@@ -456,10 +573,11 @@ startBtn.addEventListener('click', async () => {
 
         workoutRunning = true;
         lastResult = null;
+        lastStatus = {};
         overlayMessage = null;
         stopBtn.disabled = false;
         setConditionLocked(true);
-        setModeSelect.disabled = true;
+        setModeSelect.disabled = videoToggle.disabled = recordToggle.disabled = true;
         endSetBtn.classList.toggle('hidden', !untilFailure);
         bestRepsItem.classList.toggle('hidden', !untilFailure || sets < 2);
         failureCountdownItem.classList.toggle('hidden', !untilFailure);
@@ -474,13 +592,15 @@ startBtn.addEventListener('click', async () => {
         }));
         currentExercise.textContent = details.name;
         currentSet.textContent = `1 / ${sets}`;
-        currentReps.textContent = untilFailure ? '0 (until failure)' : `0 / ${reps}`;
+        currentReps.textContent = untilFailure ? '0' : `0 / ${reps}`;
         bestReps.textContent = '--';
         failureCountdown.textContent = 'after the first rep';
         formScore.textContent = '100';
         formGrade.textContent = 'A';
         formGrade.className = 'status-value form-grade grade-a';
         updateFatigueDisplay({ fatigue_score: 100, fatigue_level: 'warming_up' });
+        showVideoHint('');
+        if (videoEnabled) startVideo(res.base);
         statusCheckInterval = setInterval(checkStatus, 500);
     } catch (e) {
         console.error(e);
@@ -493,6 +613,7 @@ stopBtn.addEventListener('click', () => {
     workout.stop();
     resetWorkoutUI();
     finishSession();
+    recorder.stop();
 });
 
 // The session ended (all sets done, or Stop): download its files
@@ -504,14 +625,16 @@ function finishSession() {
     showCsvHint(`Downloaded: ${lastFiles.map((f) => f.name).join(', ')} (Chrome's download folder).`);
 }
 
-// EMG file from emg_link.js joins the session's files
-document.addEventListener('workout:emg-file', (e) => {
-    lastFiles = lastFiles.filter((f) => f.name !== e.detail.name).concat(e.detail);
-    download(e.detail.name, e.detail.text);
-});
+// The EMG file and the video are ready a little after the CSV files
+function addSessionFile(name, content) {
+    lastFiles = lastFiles.filter((f) => f.name !== name).concat({ name, text: content });
+    redownloadBtn.classList.toggle('hidden', workoutRunning);
+    download(name, content);
+}
+document.addEventListener('workout:emg-file', (e) => addSessionFile(e.detail.name, e.detail.text));
 
 window.addEventListener('beforeunload', (e) => {
-    if (workoutRunning) { e.preventDefault(); e.returnValue = ''; }
+    if (workoutRunning || recorder.active) { e.preventDefault(); e.returnValue = ''; }
 });
 
 // ==================== Status (every 500 ms, like the old /get_status poll) ====================
@@ -524,11 +647,13 @@ function checkStatus() {
         resetWorkoutUI();
         handleEncouragement(data);
         finishSession();
+        videoTail = setTimeout(() => recorder.stop(), VIDEO_TAIL_MS);
         return;
     }
+    lastStatus = data;
     currentSet.textContent = `${data.current_set} / ${data.total_sets}`;
     if (data.until_failure) {
-        currentReps.textContent = `${data.current_reps} (until failure)`;
+        currentReps.textContent = String(data.current_reps);
         bestReps.textContent = data.best_reps ? `${data.best_reps} reps` : '--';
         const idle = data.since_last_rep;
         const left = idle === null ? null : Math.max(0, data.failure_timeout - idle);
@@ -596,6 +721,7 @@ function showEncouragement(message, situation, audioUrl) {
 
 function stopVoice() {
     encouragementAudio.pause();
+    recorder.stopClip();
     encouragementAudio.onended = encouragementAudio.onerror = null;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
@@ -616,6 +742,7 @@ function speak(message, audioUrl, onDone) {
         encouragementAudio.src = audioUrl;
         encouragementAudio.onended = done;
         encouragementAudio.onerror = () => fallBack('load error');
+        recorder.playClip(audioUrl);
         encouragementAudio.play().catch((e) => { if (e.name !== 'AbortError') fallBack(e); });
         return;
     }
@@ -637,9 +764,9 @@ function showVoiceStatus(voice) {
     const s = voice.status;
     const who = voice.condition === 'human' ? `Human voice: ${voice.label}` : `AI voice: ${voice.label}`;
     if (voice.condition === 'human' && !voice.id) {
-        conditionStatus.textContent = '⚠ No recorded voice on this site yet. See the Voices page for how to add one.';
+        conditionStatus.textContent = 'No recorded voice on this site yet. See the Voices page for how to add one.';
     } else if (!s.complete) {
-        conditionStatus.textContent = `⚠ ${who} - ${s.ready}/${s.total} clips. Missing lines use the browser voice.`;
+        conditionStatus.textContent = `${who} - ${s.ready}/${s.total} clips. Missing lines use the browser voice.`;
     } else {
         conditionStatus.textContent = `${who} - all ${s.total} lines ready.`;
     }
@@ -678,7 +805,7 @@ function setFacePanelVisible(visible) {
     facialStatusPanel.classList.toggle('hidden', !visible);
     facePanelToggle.classList.toggle('is-on', visible);
     facePanelToggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
-    facePanelToggle.textContent = visible ? '🙂 Hide Facial Fatigue Panel' : '🙂 Show Facial Fatigue Panel';
+    facePanelToggle.textContent = visible ? 'Hide face panel' : 'Show face panel';
 }
 facePanelToggle.addEventListener('click', () => setFacePanelVisible(!facePanelVisible));
 setFacePanelVisible(facePanelVisible);
@@ -742,14 +869,15 @@ function resetWorkoutUI() {
     startBtn.disabled = false;
     stopBtn.disabled = true;
     setConditionLocked(false);
-    setModeSelect.disabled = false;
+    setModeSelect.disabled = recordToggle.disabled = false;
+    videoToggle.disabled = !SessionRecorder.supported();
     endSetBtn.classList.add('hidden');
     bestRepsItem.classList.add('hidden');
     failureCountdownItem.classList.add('hidden');
     failureCountdown.classList.remove('urgent');
     clearInterval(statusCheckInterval);
     statusCheckInterval = null;
-    currentExercise.textContent = 'None';
+    currentExercise.textContent = 'Not started';
     currentSet.textContent = '0 / 0';
     currentReps.textContent = '0 / 0';
     formScore.textContent = '--';
