@@ -147,8 +147,9 @@ Behaviour the web version changes on purpose:
   same pace. Even so, **don't mix sessions from the two versions in one analysis**.
 
 Not included here: Video Analysis, Dashboard and Profile pages (not needed for the experiment). The
-**Unity coach avatar** polled the Flask server, which no longer exists, so it doesn't receive coach lines
-from this site. The EMG tab's link to Unity (`ws://127.0.0.1:8765`) still works. Chrome may ask whether
+**Unity coach avatar** gets the coach's lines through the EMG tab's link to Unity
+(`encouragement_*` in the frame's `workoutJson`) and no longer polls the Flask server.
+The EMG tab's link to Unity (`ws://127.0.0.1:8765`) still works. Chrome may ask whether
 the site may connect to devices on your local network: allow it.
 
 Inherited from the Python version, kept as they are so both versions behave the same:

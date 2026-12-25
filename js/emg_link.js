@@ -87,6 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
             rep_goal: w.repGoal,
             until_failure: Boolean(w.untilFailure),
         };
+        // The coach's latest line, for the avatar (CoachAvatar.cs). Also after the
+        // workout ends: the last set's line comes just then.
+        const coach = w.coach.getStatus();
+        Object.assign(status, {
+            encouragement_trigger_id: coach.encouragement_trigger_id,
+            encouragement_situation: coach.encouragement_situation || '',
+            encouragement_message: coach.encouragement_message || '',
+        });
         if (w.running && w.engine.exercise) {
             const ex = w.engine.getStatus();
             const signals = ex.signals || {};
