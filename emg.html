@@ -786,7 +786,7 @@ function stopSim(){ if (rec) stopRecording(); cancelCountdown(); simTimer.termin
 // ---------- Unity VR link ----------
 // Unity hosts the WebSocket server (EmgReceiver.cs) and this page connects to it.
 // Frames go out as samples arrive, so they keep flowing when the browser window is covered.
-const VR_PERIOD = 50, VR_BIN = 10; // ms between frames; ms per trace point
+const VR_PERIOD = 40, VR_BIN = 10; // ms between frames; ms per trace point
 const vr = {ws:null, url:'', retryAt:0, lastSend:0, trace:[], binT:null, sum:0, n:0};
 const vrOpen = () => vr.ws != null && vr.ws.readyState === WebSocket.OPEN;
 
@@ -1031,9 +1031,10 @@ function updateStats(){
 }
 function fmtTime(s){ const m = Math.floor(s / 60), r = s - m * 60; return `${String(m).padStart(2,'0')}:${r.toFixed(1).padStart(4,'0')}`; }
 // Worker timer, so that it also runs at full pace when another window covers the browser
-const steady = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 100)'])));
+const steady = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 50)'])));
+let steadyTicks = 0;
 steady.onmessage = () => {
-  updateStats();
+  if (++steadyTicks % 2 === 0) updateStats();
   vrTick(); // keeps Unity informed when samples stop
   if (vr.retryAt && performance.now() >= vr.retryAt){ vr.retryAt = 0; vrConnect(); }
 };

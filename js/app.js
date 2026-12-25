@@ -2,7 +2,7 @@
 // rep counting, fatigue detection, the encouragement coach and data logging.
 // Nothing is uploaded anywhere; the video and CSV files download at the end of a session.
 
-import { createTrackers, openCamera, closeCamera } from './pose.js';
+import { createTrackers, openCamera, closeCamera, elbowAngles } from './pose.js';
 import { FaceTracker } from './facial.js';
 import { Workout } from './workout.js';
 import { text } from './exercise.js';
@@ -409,6 +409,7 @@ function processFrame() {
     const t0 = performance.now();
     const poseResult = trackers.pose.detectForVideo(video, t0);
     const landmarks = poseResult.landmarks && poseResult.landmarks[0];
+    workout.elbows = elbowAngles(poseResult);
     let faceLandmarks = null;
     frameIndex += 1;
     const runFace = frameIndex % faceEvery === 0;

@@ -95,6 +95,9 @@ document.addEventListener('DOMContentLoaded', () => {
             encouragement_situation: coach.encouragement_situation || '',
             encouragement_message: coach.encouragement_message || '',
         });
+        // For the virtual hands (HandKeeper.cs); -1 = not visible
+        const elbows = w.elbows && performance.now() - w.elbows.at < 400 ? w.elbows : { left: -1, right: -1 };
+        Object.assign(status, { elbow_left: elbows.left, elbow_right: elbows.right });
         if (w.running && w.engine.exercise) {
             const ex = w.engine.getStatus();
             const signals = ex.signals || {};

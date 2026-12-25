@@ -53,6 +53,7 @@ export class Workout {
         this.untilFailure = false;
         this.failureTimeout = 10;
         this.facialStatus = {};
+        this.elbows = null;     // latest elbow angles, for Unity (see pose.js)
         this.voice = null;      // resolved voice for this session (locked at start)
         this.session = null;    // data of the current/last session
     }
