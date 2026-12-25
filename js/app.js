@@ -9,6 +9,7 @@ import { text } from './exercise.js';
 import { loadCatalog, getSettings, setSettings, resolveVoice, preloadClips } from './voice.js';
 import { downloadAll, download } from './csv.js';
 import { SessionRecorder, clock } from './recorder.js';
+import { setSteady, clearSteady } from './steady.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -349,7 +350,7 @@ async function startCamera(deviceId) {
         facePlaceholder.style.display = 'none';
         faceCanvas.style.display = 'block';
         listCameras();
-        requestAnimationFrame(frameLoop);
+        startFrames();
         return true;
     } catch (e) {
         console.error(e);
@@ -378,9 +379,26 @@ let faceEvery = 1;      // run face tracking every Nth frame when the machine is
 let frameIndex = 0;
 let inferenceMs = 0;
 
-function frameLoop() {
+// Frames follow the screen while the page is visible. When another window covers it or
+// another tab is open, Chrome stops that callback, so a steady timer takes over:
+// tracking, rep counting and the session video continue.
+let framesStarted = false;
+let lastScreenFrame = 0;
+
+function startFrames() {
+    if (framesStarted) return; // switching cameras keeps the same loop
+    framesStarted = true;
+    const onScreenFrame = () => {
+        requestAnimationFrame(onScreenFrame);
+        lastScreenFrame = performance.now();
+        processFrame();
+    };
+    requestAnimationFrame(onScreenFrame);
+    setSteady(() => { if (performance.now() - lastScreenFrame > 150) processFrame(); }, 33);
+}
+
+function processFrame() {
     if (!cameraStarted) return;
-    requestAnimationFrame(frameLoop);
     if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
     lastVideoTime = video.currentTime;
 
@@ -601,7 +619,7 @@ startBtn.addEventListener('click', async () => {
         updateFatigueDisplay({ fatigue_score: 100, fatigue_level: 'warming_up' });
         showVideoHint('');
         if (videoEnabled) startVideo(res.base);
-        statusCheckInterval = setInterval(checkStatus, 500);
+        statusCheckInterval = setSteady(checkStatus, 500);
     } catch (e) {
         console.error(e);
         startBtn.disabled = false;
@@ -639,7 +657,7 @@ window.addEventListener('beforeunload', (e) => {
 
 // ==================== Status (every 500 ms, like the old /get_status poll) ====================
 function checkStatus() {
-    showSetResult(workout.tick()); // also here: the frame loop pauses when the tab is in the background
+    showSetResult(workout.tick()); // also here, in case the camera stops sending frames
     const data = workout.status();
     if (!data.exercise_running && workoutRunning) {
         // Workout has ended. The last set's "set complete" line comes in this
@@ -875,7 +893,7 @@ function resetWorkoutUI() {
     bestRepsItem.classList.add('hidden');
     failureCountdownItem.classList.add('hidden');
     failureCountdown.classList.remove('urgent');
-    clearInterval(statusCheckInterval);
+    clearSteady(statusCheckInterval);
     statusCheckInterval = null;
     currentExercise.textContent = 'Not started';
     currentSet.textContent = '0 / 0';

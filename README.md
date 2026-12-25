@@ -48,8 +48,9 @@ The JavaScript is a line-by-line port. `tests/` checks it against the Python cod
 
 During a session:
 
-- **Keep the tab visible.** Chrome pauses hidden or minimised tabs, which stops the tracking. Switching
-  between the Workout and Muscle tabs on the page itself is fine.
+- **You can switch to another program or tab.** Tracking, rep counting, the coach, the session video and the
+  link to Unity continue while the page is covered (`js/steady.js`). Don't close the tab or let the computer
+  sleep. If the frame rate drops with Unity running, the graphics card is busy: close other heavy programs.
 - **The session video shows the participant.** It stays on this computer, but it is identifiable data: get consent, and
   store it as your ethics approval requires. Allow up to about 30 MB per minute. The microphone is not recorded.
 - The first visit downloads about 27 MB of tracking models. After that Chrome caches them.

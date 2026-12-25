@@ -787,13 +787,13 @@ function stopSim(){ if (rec) stopRecording(); cancelCountdown(); simTimer.termin
 // Unity hosts the WebSocket server (EmgReceiver.cs) and this page connects to it.
 // Frames go out as samples arrive, so they keep flowing when the browser window is covered.
 const VR_PERIOD = 50, VR_BIN = 10; // ms between frames; ms per trace point
-const vr = {ws:null, url:'', retry:null, lastSend:0, trace:[], binT:null, sum:0, n:0};
+const vr = {ws:null, url:'', retryAt:0, lastSend:0, trace:[], binT:null, sum:0, n:0};
 const vrOpen = () => vr.ws != null && vr.ws.readyState === WebSocket.OPEN;
 
 function vrApply(){
   const url = settings.vrOn ? `ws://${String(settings.vrHost).trim() || '127.0.0.1'}:${+settings.vrPort || 8765}` : '';
   if (url === vr.url) return;
-  vr.url = url; clearTimeout(vr.retry);
+  vr.url = url; vr.retryAt = 0;
   const old = vr.ws; vr.ws = null;
   if (old) old.close();
   if (url) vrConnect();
@@ -809,7 +809,7 @@ function vrConnect(){
     if (vr.ws !== ws) return;
     vr.ws = null;
     if (opened) log('Unity disconnected. Retrying until Play mode starts again.', 'w');
-    vr.retry = setTimeout(vrConnect, 2000);
+    vr.retryAt = performance.now() + 2000; // by the steady timer: Play mode usually starts while Unity covers this page
     renderVr();
   };
 }
@@ -1030,7 +1030,13 @@ function updateStats(){
   } else if (source === 'sim') setStatus('sim', 'Simulating');
 }
 function fmtTime(s){ const m = Math.floor(s / 60), r = s - m * 60; return `${String(m).padStart(2,'0')}:${r.toFixed(1).padStart(4,'0')}`; }
-setInterval(() => { updateStats(); vrTick(); }, 150); // vrTick here keeps Unity informed when samples stop
+// Worker timer, so that it also runs at full pace when another window covers the browser
+const steady = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 100)'])));
+steady.onmessage = () => {
+  updateStats();
+  vrTick(); // keeps Unity informed when samples stop
+  if (vr.retryAt && performance.now() >= vr.retryAt){ vr.retryAt = 0; vrConnect(); }
+};
 
 function setStatus(s, text){ const p = $('#status'); p.dataset.s = s; $('#statusText').textContent = text; }
 
